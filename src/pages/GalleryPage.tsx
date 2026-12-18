@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Images, X } from 'lucide-react';
 import { apiRequest } from '../lib/api';
-import { getCardClass } from '../lib/media';
 import { useSite } from '../context/SiteContext';
 import { EmptyState, ImageWithFallback, SectionHeader, SkeletonBlock } from '../components/ui/Primitives';
 import type { GalleryAlbum, GalleryImage } from '../types/site';
 
 export function GalleryPage() {
-  const { site, t } = useSite();
+  const { t } = useSite();
   const [albums, setAlbums] = useState<GalleryAlbum[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedAlbumId, setSelectedAlbumId] = useState<number | 'all'>('all');
@@ -36,26 +36,28 @@ export function GalleryPage() {
     return () => document.removeEventListener('keydown', onKey);
   }, [lightboxIndex, displayedImages.length]);
 
-  const cardCls = getCardClass(site?.settings.card_style || 'bordered');
   const activeImage = lightboxIndex !== null ? displayedImages[lightboxIndex] : null;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-8">
+    <div className="max-w-7xl mx-auto px-5 sm:px-8 py-14 space-y-10">
       <SectionHeader
+        eyebrow="ARCHIVE"
         title={t('معرض الصور', 'Gallery')}
-        subtitle={t('ألبومات مصورة مع عارض صور بالحجم الكامل وتنقل سلس.', 'Curated photo albums with fullscreen Lightbox navigation.')}
+        subtitle={t('تخطيط تحريري للألبومات واللقطات مع عارض Lightbox داكن وتنقل سلس.', 'Editorial masonry photography gallery with dark fullscreen Lightbox.')}
       />
 
       {albums.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-[var(--bg-surface-muted)] w-fit">
+        <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border-subtle)] pb-4">
           <button
             type="button"
             onClick={() => {
               setSelectedAlbumId('all');
               setLightboxIndex(null);
             }}
-            className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
-              selectedAlbumId === 'all' ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm' : 'text-[var(--text-muted)]'
+            className={`px-4 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+              selectedAlbumId === 'all'
+                ? 'bg-[#4F6DCE] text-[#F3F5FA]'
+                : 'text-[#9AA6BB] hover:text-[#F3F5FA] hover:bg-[#151D2D]'
             }`}
           >
             {t('جميع الألبومات', 'All Albums')}
@@ -68,8 +70,10 @@ export function GalleryPage() {
                 setSelectedAlbumId(a.id);
                 setLightboxIndex(null);
               }}
-              className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
-                selectedAlbumId === a.id ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm' : 'text-[var(--text-muted)]'
+              className={`px-4 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+                selectedAlbumId === a.id
+                  ? 'bg-[#4F6DCE] text-[#F3F5FA]'
+                  : 'text-[#9AA6BB] hover:text-[#F3F5FA] hover:bg-[#151D2D]'
               }`}
             >
               {a.title}
@@ -79,37 +83,34 @@ export function GalleryPage() {
       )}
 
       {loading ? (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          <SkeletonBlock className="aspect-square" />
-          <SkeletonBlock className="aspect-square" />
-          <SkeletonBlock className="aspect-square" />
-          <SkeletonBlock className="aspect-square" />
+        <div className="columns-2 md:columns-3 gap-4 space-y-4">
+          <SkeletonBlock className="h-64 w-full" />
+          <SkeletonBlock className="h-80 w-full" />
+          <SkeletonBlock className="h-56 w-full" />
         </div>
       ) : displayedImages.length === 0 ? (
         <EmptyState
           icon={<Images className="w-6 h-6" />}
           title={t('معرض الصور فارغ حالياً', 'No photos published yet')}
-          description={t('أنشئ ألبوماً وارفع صورك عبر مكتبة الوسائط في لوحة التحكم لتظهر هنا.', 'Create an album and upload photos through the Media Library in Admin.')}
+          description={t('أنشئ ألبوماً وارفع صورك عبر مكتبة الوسائط في لوحة التحكم.', 'Create an album and upload photos from the Media Library in Admin.')}
         />
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div className="columns-1 sm:columns-2 lg:columns-3 gap-5 space-y-5">
           {displayedImages.map((img, idx) => (
             <button
               key={img.id}
               type="button"
               onClick={() => setLightboxIndex(idx)}
-              className={`${cardCls} rounded-2xl overflow-hidden text-start group hover:border-[var(--brand-primary)]`}
+              className="group relative block w-full break-inside-avoid rounded-2xl overflow-hidden border border-[#263249] bg-[#0D1220] hover-glow text-start"
             >
-              <div className="aspect-square overflow-hidden">
-                <ImageWithFallback
-                  src={img.url}
-                  alt={img.alt_text || img.caption || t('صورة', 'Photo')}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                />
-              </div>
+              <ImageWithFallback
+                src={img.url}
+                alt={img.alt_text || img.caption || t('صورة', 'Photo')}
+                className="w-full h-auto object-cover group-hover:scale-103 transition-transform duration-500"
+              />
               {img.caption && (
-                <div className="p-3">
-                  <p className="text-xs text-[var(--text-secondary)] line-clamp-1">{img.caption}</p>
+                <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-[#080B12]/90 via-[#080B12]/40 to-transparent p-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <p className="text-xs text-[#F3F5FA] line-clamp-2">{img.caption}</p>
                 </div>
               )}
             </button>
@@ -117,65 +118,76 @@ export function GalleryPage() {
         </div>
       )}
 
-      {/* Lightbox Viewer */}
-      {activeImage && lightboxIndex !== null && (
-        <div
-          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setLightboxIndex(null)}
-          role="dialog"
-          aria-modal="true"
-        >
-          <button
-            type="button"
+      <AnimatePresence>
+        {activeImage && lightboxIndex !== null && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-[#05070C]/96 backdrop-blur-md flex items-center justify-center p-4"
             onClick={() => setLightboxIndex(null)}
-            aria-label={t('إغلاق', 'Close')}
-            className="absolute top-4 end-4 w-11 h-11 rounded-full bg-white/10 text-white hover:bg-white/20 flex items-center justify-center"
+            role="dialog"
+            aria-modal="true"
           >
-            <X className="w-5 h-5" />
-          </button>
+            <button
+              type="button"
+              onClick={() => setLightboxIndex(null)}
+              aria-label={t('إغلاق', 'Close')}
+              className="absolute top-5 end-5 w-11 h-11 rounded-full border border-[#263249] bg-[#0D1220] text-[#F3F5FA] hover:border-[#638BFF] flex items-center justify-center transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
 
-          {displayedImages.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setLightboxIndex((lightboxIndex - 1 + displayedImages.length) % displayedImages.length);
-                }}
-                aria-label={t('السابقة', 'Previous')}
-                className="absolute start-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 text-white hover:bg-white/20 flex items-center justify-center"
-              >
-                <ChevronRight className="w-6 h-6" />
-              </button>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setLightboxIndex((lightboxIndex + 1) % displayedImages.length);
-                }}
-                aria-label={t('التالية', 'Next')}
-                className="absolute end-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 text-white hover:bg-white/20 flex items-center justify-center"
-              >
-                <ChevronLeft className="w-6 h-6" />
-              </button>
-            </>
-          )}
+            {displayedImages.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLightboxIndex((lightboxIndex - 1 + displayedImages.length) % displayedImages.length);
+                  }}
+                  aria-label={t('السابقة', 'Previous')}
+                  className="absolute start-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full border border-[#263249] bg-[#0D1220] text-[#F3F5FA] hover:border-[#638BFF] flex items-center justify-center transition-colors"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLightboxIndex((lightboxIndex + 1) % displayedImages.length);
+                  }}
+                  aria-label={t('التالية', 'Next')}
+                  className="absolute end-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full border border-[#263249] bg-[#0D1220] text-[#F3F5FA] hover:border-[#638BFF] flex items-center justify-center transition-colors"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+              </>
+            )}
 
-          <div className="max-w-5xl max-h-[88vh] flex flex-col items-center gap-3" onClick={(e) => e.stopPropagation()}>
-            <img
-              src={activeImage.url}
-              alt={activeImage.alt_text || activeImage.caption || ''}
-              className="max-h-[78vh] max-w-full object-contain rounded-xl"
-            />
-            <div className="text-center text-white/85 text-sm space-y-1">
-              {activeImage.caption && <p>{activeImage.caption}</p>}
-              <p className="text-xs font-mono-tabular text-white/55">
-                {lightboxIndex + 1} / {displayedImages.length}
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
+            <motion.div
+              key={activeImage.id}
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.25 }}
+              className="max-w-5xl max-h-[88vh] flex flex-col items-center gap-4"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <img
+                src={activeImage.url}
+                alt={activeImage.alt_text || activeImage.caption || ''}
+                className="max-h-[78vh] max-w-full object-contain rounded-xl border border-[#263249]/60"
+              />
+              <div className="text-center text-sm space-y-1">
+                {activeImage.caption && <p className="text-[#F3F5FA]">{activeImage.caption}</p>}
+                <p className="text-xs font-mono-tabular text-[#9AA6BB]">
+                  {lightboxIndex + 1} / {displayedImages.length}
+                </p>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

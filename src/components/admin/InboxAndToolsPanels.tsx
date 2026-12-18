@@ -166,8 +166,8 @@ export function QrStudioPanel() {
   const { t } = useSite();
   const [socialLinks, setSocialLinks] = useState<SocialLink[]>([]);
   const [value, setValue] = useState(window.location.origin);
-  const [fgColor, setFgColor] = useState('#171B3A');
-  const [bgColor, setBgColor] = useState('#FFFFFF');
+  const [fgColor, setFgColor] = useState('#080B12');
+  const [bgColor, setBgColor] = useState('#F3F5FA');
 
   useEffect(() => {
     apiRequest<{ items: SocialLink[] }>('/api/admin/social').then((r) => setSocialLinks(r.items)).catch(() => {});
@@ -268,8 +268,8 @@ export function SettingsStudioPanel({ mode, onSaved }: { mode: 'appearance' | 's
           <div>
             <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">{t('الوضع الافتراضي', 'Default Theme')}</label>
             <select value={settings.default_theme} onChange={(e) => setSettings({ ...settings, default_theme: e.target.value as 'dark' | 'light' })} className="w-full px-3 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-sm">
-              <option value="dark">{t('الوضع الداكن (Midnight Indigo)', 'Dark (Midnight Indigo)')}</option>
-              <option value="light">{t('الوضع الفاتح (Off White)', 'Light (Off White)')}</option>
+              <option value="dark">{t('الوضع الداكن (Obsidian Navy)', 'Dark (Obsidian Navy)')}</option>
+              <option value="light">{t('الوضع الفاتح (Soft Mist)', 'Light (Soft Mist)')}</option>
             </select>
           </div>
           <div>
@@ -309,20 +309,20 @@ export function SettingsStudioPanel({ mode, onSaved }: { mode: 'appearance' | 's
         <div className="flex flex-wrap items-center gap-6">
           <label className="flex items-center gap-2 text-xs">
             <input type="color" value={settings.primary_color} onChange={(e) => setSettings({ ...settings, primary_color: e.target.value })} className="w-9 h-9 rounded-lg" />
-            <span>{t('اللون الأساسي (Royal Blue)', 'Primary')}</span>
+            <span>{t('اللون الأساسي (#4F6DCE)', 'Primary')}</span>
           </label>
           <label className="flex items-center gap-2 text-xs">
             <input type="color" value={settings.secondary_color} onChange={(e) => setSettings({ ...settings, secondary_color: e.target.value })} className="w-9 h-9 rounded-lg" />
-            <span>{t('اللون الثانوي (Soft Cyan)', 'Secondary')}</span>
+            <span>{t('التركواز الداكن (#287F91)', 'Deep Teal')}</span>
           </label>
           <label className="flex items-center gap-2 text-xs">
             <input type="color" value={settings.accent_color} onChange={(e) => setSettings({ ...settings, accent_color: e.target.value })} className="w-9 h-9 rounded-lg" />
-            <span>{t('لون التمييز (Lavender)', 'Accent')}</span>
+            <span>{t('الأزرق المضيء (#638BFF)', 'Luminous Blue')}</span>
           </label>
           <button
             type="button"
-            onClick={() => setSettings({ ...settings, primary_color: '#536DFE', secondary_color: '#65D6E8', accent_color: '#A9A7FF' })}
-            className="text-xs text-[#536DFE] hover:underline"
+            onClick={() => setSettings({ ...settings, primary_color: '#4F6DCE', secondary_color: '#287F91', accent_color: '#638BFF' })}
+            className="text-xs text-[#638BFF] hover:underline"
           >
             {t('استعادة ألوان الهوية الأصلية', 'Reset Palette')}
           </button>
@@ -336,12 +336,12 @@ export function SettingsStudioPanel({ mode, onSaved }: { mode: 'appearance' | 's
         />
 
         <label className="flex items-center gap-2 text-xs">
-          <input type="checkbox" checked={settings.reduce_motion_default} onChange={(e) => setSettings({ ...settings, reduce_motion_default: e.target.checked })} className="accent-[#536DFE]" />
+          <input type="checkbox" checked={settings.reduce_motion_default} onChange={(e) => setSettings({ ...settings, reduce_motion_default: e.target.checked })} className="accent-[#4F6DCE]" />
           <span>{t('تقليل الحركات والتأثيرات افتراضياً', 'Reduce motion by default')}</span>
         </label>
 
         <div className="flex items-center justify-between gap-4 pt-2 border-t border-[var(--border-subtle)]">
-          <span className="text-sm text-[#536DFE] dark:text-[#65D6E8]">{notice}</span>
+          <span className="text-sm text-[#638BFF]">{notice}</span>
           <button type="submit" className="btn-shape inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white" style={{ backgroundColor: 'var(--brand-primary)' }}>
             <Save className="w-4 h-4" /><span>{t('حفظ المظهر', 'Save Appearance')}</span>
           </button>
@@ -378,19 +378,19 @@ export function SettingsStudioPanel({ mode, onSaved }: { mode: 'appearance' | 's
           onSelect={(m) => setSeo({ ...seo, og_image_media_id: m?.id ?? null, og_image_url: m?.url ?? null })}
         />
         <label className="flex items-center gap-2 text-xs">
-          <input type="checkbox" checked={seo.robots_allow} onChange={(e) => setSeo({ ...seo, robots_allow: e.target.checked })} className="accent-[#536DFE]" />
+          <input type="checkbox" checked={seo.robots_allow} onChange={(e) => setSeo({ ...seo, robots_allow: e.target.checked })} className="accent-[#4F6DCE]" />
           <span>{t('السماح لمحركات البحث بأرشفة الموقع', 'Allow search engine indexing')}</span>
         </label>
         <div className="flex flex-wrap items-center gap-4 text-xs">
-          <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#536DFE] hover:underline">
+          <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#638BFF] hover:underline">
             <span>/sitemap.xml</span><ExternalLink className="w-3.5 h-3.5" />
           </a>
-          <a href="/robots.txt" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#536DFE] hover:underline">
+          <a href="/robots.txt" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#638BFF] hover:underline">
             <span>/robots.txt</span><ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>
         <div className="flex items-center justify-between gap-4 pt-2 border-t border-[var(--border-subtle)]">
-          <span className="text-sm text-[#536DFE] dark:text-[#65D6E8]">{notice}</span>
+          <span className="text-sm text-[#638BFF]">{notice}</span>
           <button type="submit" className="btn-shape inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white" style={{ backgroundColor: 'var(--brand-primary)' }}>
             <Save className="w-4 h-4" /><span>{t('حفظ SEO', 'Save SEO')}</span>
           </button>
@@ -412,14 +412,14 @@ export function SettingsStudioPanel({ mode, onSaved }: { mode: 'appearance' | 's
           </select>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-          <label className="flex items-center gap-2"><input type="checkbox" checked={settings.require_comment_moderation} onChange={(e) => setSettings({ ...settings, require_comment_moderation: e.target.checked })} className="accent-[#536DFE]" /><span>{t('مراجعة التعليقات قبل النشر', 'Moderate comments')}</span></label>
-          <label className="flex items-center gap-2"><input type="checkbox" checked={settings.require_guestbook_moderation} onChange={(e) => setSettings({ ...settings, require_guestbook_moderation: e.target.checked })} className="accent-[#536DFE]" /><span>{t('مراجعة سجل الزوار قبل النشر', 'Moderate guestbook')}</span></label>
-          <label className="flex items-center gap-2"><input type="checkbox" checked={settings.comments_enabled} onChange={(e) => setSettings({ ...settings, comments_enabled: e.target.checked })} className="accent-[#536DFE]" /><span>{t('تفعيل نظام التعليقات', 'Enable comments')}</span></label>
-          <label className="flex items-center gap-2"><input type="checkbox" checked={settings.guestbook_enabled} onChange={(e) => setSettings({ ...settings, guestbook_enabled: e.target.checked })} className="accent-[#536DFE]" /><span>{t('تفعيل سجل الزوار', 'Enable guestbook')}</span></label>
-          <label className="flex items-center gap-2"><input type="checkbox" checked={settings.contact_enabled} onChange={(e) => setSettings({ ...settings, contact_enabled: e.target.checked })} className="accent-[#536DFE]" /><span>{t('تفعيل نموذج التواصل', 'Enable contact form')}</span></label>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={settings.require_comment_moderation} onChange={(e) => setSettings({ ...settings, require_comment_moderation: e.target.checked })} className="accent-[#4F6DCE]" /><span>{t('مراجعة التعليقات قبل النشر', 'Moderate comments')}</span></label>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={settings.require_guestbook_moderation} onChange={(e) => setSettings({ ...settings, require_guestbook_moderation: e.target.checked })} className="accent-[#4F6DCE]" /><span>{t('مراجعة سجل الزوار قبل النشر', 'Moderate guestbook')}</span></label>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={settings.comments_enabled} onChange={(e) => setSettings({ ...settings, comments_enabled: e.target.checked })} className="accent-[#4F6DCE]" /><span>{t('تفعيل نظام التعليقات', 'Enable comments')}</span></label>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={settings.guestbook_enabled} onChange={(e) => setSettings({ ...settings, guestbook_enabled: e.target.checked })} className="accent-[#4F6DCE]" /><span>{t('تفعيل سجل الزوار', 'Enable guestbook')}</span></label>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={settings.contact_enabled} onChange={(e) => setSettings({ ...settings, contact_enabled: e.target.checked })} className="accent-[#4F6DCE]" /><span>{t('تفعيل نموذج التواصل', 'Enable contact form')}</span></label>
         </div>
         <div className="flex items-center justify-between gap-4 pt-2 border-t border-[var(--border-subtle)]">
-          <span className="text-sm text-[#536DFE] dark:text-[#65D6E8]">{notice}</span>
+          <span className="text-sm text-[#638BFF]">{notice}</span>
           <button type="submit" className="btn-shape px-6 py-2.5 text-sm font-semibold text-white" style={{ backgroundColor: 'var(--brand-primary)' }}>{t('حفظ الإعدادات', 'Save Settings')}</button>
         </div>
       </form>
@@ -448,7 +448,7 @@ export function SettingsStudioPanel({ mode, onSaved }: { mode: 'appearance' | 's
           <input type="password" required minLength={8} dir="ltr" value={newPass} onChange={(e) => setNewPass(e.target.value)} placeholder={t('كلمة المرور الجديدة (8 أحرف+)', 'New password (8+ chars)')} className="px-3.5 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-sm" />
         </div>
         <div className="flex items-center justify-between gap-4">
-          <span className="text-sm text-[#536DFE] dark:text-[#65D6E8]">{passNotice}</span>
+          <span className="text-sm text-[#638BFF]">{passNotice}</span>
           <button type="submit" className="btn-shape px-5 py-2 text-xs font-semibold text-white" style={{ backgroundColor: 'var(--brand-primary)' }}>{t('تحديث كلمة المرور', 'Update Password')}</button>
         </div>
       </form>

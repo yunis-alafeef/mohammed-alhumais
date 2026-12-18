@@ -34,14 +34,14 @@ export const SOCIAL_PLATFORM_PRESETS = [
   { key: 'instagram', name: 'Instagram', icon: 'instagram', color: '#E1306C' },
   { key: 'facebook', name: 'Facebook', icon: 'facebook', color: '#1877F2' },
   { key: 'snapchat', name: 'Snapchat', icon: 'camera', color: '#FFFC00' },
-  { key: 'tiktok', name: 'TikTok', icon: 'video', color: '#65D6E8' },
+  { key: 'tiktok', name: 'TikTok', icon: 'video', color: '#287F91' },
   { key: 'youtube', name: 'YouTube', icon: 'youtube', color: '#FF0000' },
-  { key: 'x', name: 'X', icon: 'x', color: '#A9A7FF' },
+  { key: 'x', name: 'X', icon: 'x', color: '#638BFF' },
   { key: 'telegram', name: 'Telegram', icon: 'telegram', color: '#26A5E4' },
   { key: 'whatsapp', name: 'WhatsApp', icon: 'whatsapp', color: '#25D366' },
   { key: 'linkedin', name: 'LinkedIn', icon: 'linkedin', color: '#0A66C2' },
-  { key: 'github', name: 'GitHub', icon: 'github', color: '#A9A7FF' },
-  { key: 'custom', name: 'منصة مخصصة', icon: 'globe', color: '#536DFE' },
+  { key: 'github', name: 'GitHub', icon: 'github', color: '#9AA6BB' },
+  { key: 'custom', name: 'منصة مخصصة', icon: 'globe', color: '#4F6DCE' },
 ];
 
 export const INTEREST_ICON_KEYS = [

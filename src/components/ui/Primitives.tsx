@@ -13,24 +13,24 @@ export function MotionReveal({
   children,
   className = '',
   delay = 0,
+  y = 18,
 }: {
   children: React.ReactNode;
   className?: string;
   delay?: number;
+  y?: number;
 }) {
   const { site } = useSite();
-  const reduceMotion = site?.settings.reduce_motion_default;
-
-  if (reduceMotion) {
+  if (site?.settings.reduce_motion_default) {
     return <div className={className}>{children}</div>;
   }
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 14 }}
+      initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.42, delay, ease: [0.16, 1, 0.3, 1] }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.55, delay, ease: [0.16, 1, 0.3, 1] }}
       className={className}
     >
       {children}
@@ -56,10 +56,10 @@ export function ImageWithFallback({
   if (!src || failed) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-[#EEF1F9] dark:bg-[#1B2347] text-[#6C738B] dark:text-[#98A2C6] gap-2 p-4 ${className}`}
+        className={`flex flex-col items-center justify-center bg-[#0D1220] text-[#9AA6BB] gap-2 p-5 ${className}`}
       >
-        <ImageOff className="w-6 h-6 opacity-60" />
-        {fallbackLabel && <span className="text-xs text-center line-clamp-2">{fallbackLabel}</span>}
+        <ImageOff className="w-6 h-6 opacity-45" />
+        {fallbackLabel && <span className="text-xs text-center line-clamp-2 opacity-75">{fallbackLabel}</span>}
       </div>
     );
   }
@@ -91,19 +91,19 @@ export function EmptyState({
 }) {
   const { t } = useSite();
   return (
-    <div className="surface-card rounded-2xl p-8 md:p-12 text-center flex flex-col items-center justify-center gap-4">
-      <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-[#536DFE]/10 dark:bg-[#A9A7FF]/12 text-[#536DFE] dark:text-[#A9A7FF]">
+    <div className="rounded-2xl border border-[#263249]/80 bg-[#0D1220]/70 dark:bg-[#0D1220]/70 px-8 py-12 md:py-16 text-center flex flex-col items-center justify-center gap-5">
+      <div className="w-12 h-12 rounded-2xl flex items-center justify-center border border-[#263249] bg-[#151D2D] text-[#638BFF]">
         {icon}
       </div>
-      <div className="max-w-md space-y-1.5">
-        <h3 className="text-lg font-semibold text-[#20243A] dark:text-[#F4F6FF]">{title}</h3>
-        <p className="text-sm leading-relaxed text-[#6C738B] dark:text-[#98A2C6]">{description}</p>
+      <div className="max-w-md space-y-2">
+        <h3 className="font-display text-lg font-semibold text-[var(--text-primary)]">{title}</h3>
+        <p className="text-sm leading-relaxed text-[var(--text-muted)]">{description}</p>
       </div>
       {action}
       {showAdminLink && !action && (
         <Link
           to="/admin"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#536DFE] dark:text-[#65D6E8] hover:underline whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#638BFF] hover:text-[#F3F5FA] transition-colors whitespace-nowrap"
         >
           <span>{t('إضافة المحتوى من لوحة التحكم', 'Add content from Admin Dashboard')}</span>
           <ArrowUpLeft className="w-4 h-4" />
@@ -116,8 +116,8 @@ export function EmptyState({
 export function QrCodeBox({
   value,
   size = 180,
-  fgColor = '#171B3A',
-  bgColor = '#FFFFFF',
+  fgColor = '#080B12',
+  bgColor = '#F3F5FA',
   downloadable = false,
   fileName = 'qr-code',
 }: {
@@ -174,16 +174,16 @@ export function QrCodeBox({
   };
 
   return (
-    <div className="inline-flex flex-col items-center gap-3">
-      <div className="p-2.5 rounded-xl bg-white border border-black/10 shadow-sm inline-flex">
-        <canvas ref={canvasRef} width={size} height={size} className="rounded-md max-w-full h-auto" />
+    <div className="inline-flex flex-col items-center gap-3.5">
+      <div className="p-3 rounded-2xl bg-[#F3F5FA] border border-[#263249] shadow-lg inline-flex">
+        <canvas ref={canvasRef} width={size} height={size} className="rounded-lg max-w-full h-auto" />
       </div>
       {downloadable && (
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={downloadPng}
-            className="btn-shape inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-[#536DFE] text-white hover:opacity-90 transition-opacity whitespace-nowrap"
+            className="btn-shape inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#4F6DCE] text-[#F3F5FA] hover:bg-[#638BFF] transition-colors whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5" />
             <span>{t('تنزيل PNG', 'Download PNG')}</span>
@@ -191,7 +191,7 @@ export function QrCodeBox({
           <button
             type="button"
             onClick={downloadSvg}
-            className="btn-shape inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border border-[var(--border-strong)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)] transition-colors whitespace-nowrap"
+            className="btn-shape inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium border border-[#263249] text-[var(--text-primary)] hover:border-[#638BFF] transition-colors whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5" />
             <span>SVG</span>
@@ -203,18 +203,25 @@ export function QrCodeBox({
 }
 
 export function SectionHeader({
+  eyebrow,
   title,
   subtitle,
   action,
 }: {
+  eyebrow?: string;
   title: string;
   subtitle?: string;
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-      <div className="space-y-1.5 max-w-2xl">
-        <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 mb-10 pb-6 border-b border-[var(--border-subtle)]">
+      <div className="space-y-2 max-w-2xl">
+        {eyebrow && (
+          <p className="font-mono-tabular text-xs font-medium tracking-wider text-[#638BFF]">
+            {eyebrow}
+          </p>
+        )}
+        <h2 className="font-display text-3xl md:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
           {title}
         </h2>
         {subtitle && (

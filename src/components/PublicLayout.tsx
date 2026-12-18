@@ -1,18 +1,27 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, Moon, Sun, X, Globe, ShieldCheck } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Globe, Menu, Moon, ShieldCheck, Sun, X, ArrowUpLeft } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { apiRequest } from '../lib/api';
 
 export function PublicLayout({ children }: { children: React.ReactNode }) {
   const { site, theme, toggleTheme, lang, toggleLang, t } = useSite();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+  const isHome = location.pathname === '/';
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 36);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     setMobileOpen(false);
     window.scrollTo({ top: 0, behavior: 'auto' });
-    // Real lightweight page view tracking
     apiRequest('/api/public/analytics', {
       method: 'POST',
       body: JSON.stringify({
@@ -21,6 +30,17 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
       }),
     }).catch(() => {});
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (mobileOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileOpen]);
 
   const brandName =
     site?.settings.logo_text?.trim() ||
@@ -36,105 +56,158 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
     { to: '/contact', label: t('تواصل', 'Contact') },
   ];
 
-  const footerLinks = [
-    { to: '/about', label: t('نبذة عني', 'About Me') },
-    { to: '/social', label: t('الحسابات الاجتماعية', 'Social Media') },
-    { to: '/videos', label: t('الفيديوهات والمقاطع', 'Videos & Reels') },
-    { to: '/gallery', label: t('معرض الصور', 'Gallery') },
-    { to: '/blog', label: t('المدونة', 'Blog') },
-    { to: '/journey', label: t('الرحلة والإنجازات', 'My Journey') },
-    { to: '/interests', label: t('الاهتمامات', 'Interests') },
-    { to: '/guestbook', label: t('سجل الزوار', 'Guestbook') },
-    { to: '/card', label: t('البطاقة الرقمية', 'Digital Card') },
-    { to: '/contact', label: t('تواصل معي', 'Contact') },
+  const allOverlayLinks = [
+    { to: '/', label: t('الرئيسية', 'Home'), en: '01' },
+    { to: '/about', label: t('نبذة عني', 'About Me'), en: '02' },
+    { to: '/social', label: t('الحسابات الاجتماعية', 'Social Media'), en: '03' },
+    { to: '/videos', label: t('الفيديوهات والمقاطع', 'Videos & Reels'), en: '04' },
+    { to: '/gallery', label: t('معرض الصور', 'Gallery'), en: '05' },
+    { to: '/blog', label: t('المدونة', 'Blog'), en: '06' },
+    { to: '/journey', label: t('الرحلة والإنجازات', 'My Journey'), en: '07' },
+    { to: '/interests', label: t('الاهتمامات', 'Interests'), en: '08' },
+    { to: '/guestbook', label: t('سجل الزوار', 'Guestbook'), en: '09' },
+    { to: '/card', label: t('البطاقة الرقمية', 'Digital Card'), en: '10' },
+    { to: '/contact', label: t('تواصل معي', 'Contact'), en: '11' },
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] transition-colors duration-200">
-      {/* Top Bar Contract: Zone 1 (Wordmark) — Zone 2 (5 concise nav links) — Zone 3 (1 primary CTA + mobile menu) */}
-      <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/88 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Single-line Brand wordmark */}
+    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] relative transition-colors duration-300">
+      {/* Subtle architectural noise overlay */}
+      <div className="fixed inset-0 pointer-events-none film-grain z-0" aria-hidden="true" />
+
+      {/* Scroll-Aware Glass Navigation Bar (Clean 3-Zone Contract) */}
+      <header
+        className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
+          scrolled || !isHome
+            ? 'bg-[var(--bg-canvas)]/82 backdrop-blur-md border-b border-[var(--border-subtle)]'
+            : 'bg-transparent border-b border-transparent'
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-8">
+          {/* Zone 1: Distinctive single-line wordmark */}
           <Link
             to="/"
-            className="font-display text-lg font-bold tracking-tight text-[var(--text-primary)] whitespace-nowrap shrink-0 hover:opacity-85 transition-opacity"
+            className="font-display text-lg font-semibold tracking-tight text-[var(--text-primary)] whitespace-nowrap shrink-0 hover:text-[#638BFF] transition-colors"
           >
             {brandName}
           </Link>
 
-          {/* Zone 2: 5 clean single-line text nav links */}
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[var(--text-secondary)]">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) =>
-                  `relative py-1 whitespace-nowrap shrink-0 transition-colors hover:text-[var(--text-primary)] ${
-                    isActive
-                      ? 'text-[var(--text-primary)] font-semibold after:content-[""] after:absolute after:bottom-0 after:inset-x-0 after:h-[2px] after:bg-[var(--brand-primary)] after:rounded-full'
-                      : ''
-                  }`
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
+          {/* Zone 2: 5 concise single-line nav links with animated active underline */}
+          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-[var(--text-muted)]">
+            {navItems.map((item) => {
+              const isActive =
+                location.pathname === item.to ||
+                (item.to !== '/' && location.pathname.startsWith(item.to));
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className={`relative py-2 whitespace-nowrap shrink-0 transition-colors hover:text-[var(--text-primary)] ${
+                    isActive ? 'text-[var(--text-primary)]' : ''
+                  }`}
+                >
+                  {item.label}
+                  {isActive && (
+                    <motion.span
+                      layoutId="navActiveIndicator"
+                      transition={{ type: 'spring', stiffness: 380, damping: 34 }}
+                      className="absolute bottom-0 inset-x-0 h-[1.5px] bg-[#638BFF]"
+                    />
+                  )}
+                </NavLink>
+              );
+            })}
           </nav>
 
-          {/* Zone 3: 1 primary action + compact mobile menu trigger */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          {/* Zone 3: 1 primary CTA + sleek fullscreen mobile overlay trigger */}
+          <div className="flex items-center gap-3 shrink-0">
             <Link
               to="/card"
-              className="hidden sm:inline-flex btn-shape items-center justify-center px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 hover:opacity-92 transition-opacity"
-              style={{ backgroundColor: 'var(--brand-primary)' }}
+              className="hidden sm:inline-flex btn-shape items-center justify-center px-5 py-2.5 text-xs font-semibold text-[#F3F5FA] bg-[#4F6DCE] hover:bg-[#638BFF] transition-colors whitespace-nowrap shrink-0"
             >
               {t('البطاقة الرقمية', 'Digital Card')}
             </Link>
             <button
               type="button"
-              onClick={() => setMobileOpen((v) => !v)}
-              aria-label={t('القائمة', 'Toggle menu')}
-              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-[var(--border-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)] transition-colors"
+              onClick={() => setMobileOpen(true)}
+              aria-label={t('فتح القائمة', 'Open menu')}
+              className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/75 backdrop-blur-sm text-[var(--text-primary)] hover:border-[#638BFF] transition-colors"
             >
-              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              <Menu className="w-5 h-5" />
             </button>
           </div>
         </div>
+      </header>
 
-        {/* Mobile Drawer */}
+      {/* Luxury Fullscreen Dark Mobile Navigation Overlay */}
+      <AnimatePresence>
         {mobileOpen && (
-          <div className="md:hidden border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-4 space-y-4">
-            <div className="grid grid-cols-2 gap-1.5">
-              {footerLinks.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  className={({ isActive }) =>
-                    `px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                      isActive
-                        ? 'bg-[#536DFE]/12 text-[#536DFE] dark:text-[#A9A7FF]'
-                        : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)]'
-                    }`
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              ))}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 z-50 bg-[#080B12]/96 backdrop-blur-xl flex flex-col md:hidden"
+            role="dialog"
+            aria-modal="true"
+          >
+            <div className="h-20 px-5 flex items-center justify-between border-b border-[#263249]/70">
+              <span className="font-display text-lg font-semibold text-[#F3F5FA]">{brandName}</span>
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                aria-label={t('إغلاق القائمة', 'Close menu')}
+                className="w-11 h-11 rounded-full border border-[#263249] flex items-center justify-center text-[#F3F5FA] hover:border-[#638BFF] transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
-            <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
+
+            <nav className="flex-1 overflow-y-auto px-6 py-8 flex flex-col justify-center">
+              <ul className="space-y-1">
+                {allOverlayLinks.map((item, idx) => {
+                  const active = location.pathname === item.to;
+                  return (
+                    <motion.li
+                      key={item.to}
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 6 }}
+                      transition={{ delay: idx * 0.028, duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                    >
+                      <Link
+                        to={item.to}
+                        onClick={() => setMobileOpen(false)}
+                        className={`flex items-center justify-between py-2.5 border-b border-[#263249]/45 transition-colors ${
+                          active ? 'text-[#638BFF]' : 'text-[#F3F5FA] hover:text-[#638BFF]'
+                        }`}
+                      >
+                        <div className="flex items-baseline gap-4">
+                          <span className="font-mono-tabular text-xs text-[#9AA6BB]">{item.en}</span>
+                          <span className="font-display text-2xl font-medium">{item.label}</span>
+                        </div>
+                        <ArrowUpLeft className="w-4 h-4 opacity-50" />
+                      </Link>
+                    </motion.li>
+                  );
+                })}
+              </ul>
+            </nav>
+
+            <div className="px-6 py-5 border-t border-[#263249]/70 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={toggleTheme}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--border-subtle)] text-xs font-medium text-[var(--text-primary)]"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#263249] text-xs font-medium text-[#F3F5FA]"
                 >
                   {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-                  <span>{theme === 'dark' ? t('الوضع الفاتح', 'Light') : t('الوضع الداكن', 'Dark')}</span>
+                  <span>{theme === 'dark' ? t('فاتح', 'Light') : t('داكن', 'Dark')}</span>
                 </button>
                 <button
                   type="button"
                   onClick={toggleLang}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--border-subtle)] text-xs font-medium text-[var(--text-primary)]"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#263249] text-xs font-medium text-[#F3F5FA]"
                 >
                   <Globe className="w-4 h-4" />
                   <span>{lang === 'ar' ? 'English' : 'العربية'}</span>
@@ -142,45 +215,55 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
               </div>
               <Link
                 to="/admin"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                onClick={() => setMobileOpen(false)}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9AA6BB] hover:text-[#F3F5FA]"
               >
                 <ShieldCheck className="w-4 h-4" />
-                <span>{t('الإدارة', 'Admin')}</span>
+                <span>{t('لوحة التحكم', 'Admin')}</span>
               </Link>
             </div>
-          </div>
+          </motion.div>
         )}
-      </header>
+      </AnimatePresence>
 
-      {/* Main Content */}
-      <main className="flex-1">{children}</main>
+      {/* Main Content with Subtle Route Transition */}
+      <main className={`flex-1 relative z-10 ${isHome ? '' : 'pt-20'}`}>
+        <motion.div
+          key={location.pathname}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+        >
+          {children}
+        </motion.div>
+      </main>
 
-      {/* Quiet Editorial Footer */}
-      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 mt-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
-          <div className="flex flex-col md:flex-row md:items-start justify-between gap-8">
-            <div className="space-y-2 max-w-sm">
-              <div className="font-display text-xl font-bold text-[var(--text-primary)]">
+      {/* Minimal Obsidian Footer */}
+      <footer className="relative z-10 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-14 space-y-10">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
+            <div className="md:col-span-5 space-y-3">
+              <div className="font-display text-2xl font-bold text-[var(--text-primary)]">
                 {site?.profile.name_ar || 'محمد الهميس'}
-                {site?.profile.name_en && (
-                  <span className="block text-sm font-normal text-[var(--text-muted)] mt-0.5">
-                    {site.profile.name_en}
-                  </span>
-                )}
               </div>
+              {site?.profile.name_en && (
+                <p className="font-display text-sm tracking-wide text-[var(--text-muted)]">
+                  {site.profile.name_en}
+                </p>
+              )}
               {(lang === 'ar' ? site?.profile.short_bio_ar : site?.profile.short_bio_en) && (
-                <p className="text-sm text-[var(--text-muted)] leading-relaxed">
+                <p className="text-sm text-[var(--text-muted)] leading-relaxed max-w-sm pt-1">
                   {lang === 'ar' ? site?.profile.short_bio_ar : site?.profile.short_bio_en}
                 </p>
               )}
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-x-6 gap-y-2.5 text-sm">
-              {footerLinks.map((item) => (
+            <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-3 text-sm">
+              {allOverlayLinks.slice(1).map((item) => (
                 <Link
                   key={item.to}
                   to={item.to}
-                  className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors whitespace-nowrap"
+                  className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors whitespace-nowrap"
                 >
                   {item.label}
                 </Link>
@@ -188,7 +271,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
-          <div className="pt-6 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--text-muted)]">
+          <div className="pt-8 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--text-muted)]">
             <div className="flex items-center gap-2">
               <span>© {new Date().getFullYear()} {brandName}</span>
               <span aria-hidden="true">·</span>
@@ -199,15 +282,15 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] hover:bg-[var(--bg-surface-muted)] text-[var(--text-primary)] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] hover:border-[#638BFF] text-[var(--text-primary)] transition-colors whitespace-nowrap"
               >
                 {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-                <span>{theme === 'dark' ? t('الوضع الفاتح', 'Light Mode') : t('الوضع الداكن', 'Dark Mode')}</span>
+                <span>{theme === 'dark' ? t('الوضع الفاتح', 'Light') : t('الوضع الداكن', 'Dark')}</span>
               </button>
               <button
                 type="button"
                 onClick={toggleLang}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] hover:bg-[var(--bg-surface-muted)] text-[var(--text-primary)] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] hover:border-[#638BFF] text-[var(--text-primary)] transition-colors whitespace-nowrap"
               >
                 <Globe className="w-3.5 h-3.5" />
                 <span>{lang === 'ar' ? 'EN' : 'العربية'}</span>

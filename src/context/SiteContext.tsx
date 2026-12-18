@@ -44,9 +44,10 @@ function applyAppearanceToDom(site: PublicSiteBootstrap | null, theme: ThemeMode
 
   if (site) {
     const s = site.settings;
-    root.style.setProperty('--brand-primary', s.primary_color || '#536DFE');
-    root.style.setProperty('--brand-secondary', s.secondary_color || '#65D6E8');
-    root.style.setProperty('--brand-accent', s.accent_color || '#A9A7FF');
+    root.style.setProperty('--brand-primary', s.primary_color && s.primary_color !== '#536DFE' ? s.primary_color : '#4F6DCE');
+    root.style.setProperty('--brand-secondary', s.secondary_color && s.secondary_color !== '#65D6E8' ? s.secondary_color : '#287F91');
+    root.style.setProperty('--brand-accent', s.accent_color && s.accent_color !== '#A9A7FF' ? s.accent_color : '#638BFF');
+    root.style.setProperty('--brand-luminous', s.accent_color && s.accent_color !== '#A9A7FF' ? s.accent_color : '#638BFF');
 
     const radiusMap: Record<string, string> = {
       sharp: '0.25rem',

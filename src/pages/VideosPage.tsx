@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Film, Play } from 'lucide-react';
 import { apiRequest } from '../lib/api';
-import { formatDate, getCardClass } from '../lib/media';
+import { formatDate } from '../lib/media';
 import { useSite } from '../context/SiteContext';
 import { EmptyState, ImageWithFallback, SectionHeader, SkeletonBlock } from '../components/ui/Primitives';
 import { VideoModal } from '../components/VideoModal';
 import type { VideoCategory, VideoItem } from '../types/site';
 
 export function VideosPage() {
-  const { site, lang, t } = useSite();
+  const { lang, t } = useSite();
   const [videos, setVideos] = useState<VideoItem[]>([]);
   const [categories, setCategories] = useState<VideoCategory[]>([]);
   const [loading, setLoading] = useState(true);
@@ -32,23 +32,22 @@ export function VideosPage() {
     return true;
   });
 
-  const cardCls = getCardClass(site?.settings.card_style || 'bordered');
-
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-8">
+    <div className="max-w-7xl mx-auto px-5 sm:px-8 py-14 space-y-10">
       <SectionHeader
+        eyebrow="MOTION"
         title={t('الفيديوهات والمقاطع', 'Videos & Reels')}
-        subtitle={t('فيديوهات YouTube، TikTok، Instagram Reels والمقاطع المرفوعة مباشرة.', 'YouTube videos, TikTok clips, Instagram Reels, and direct uploads.')}
+        subtitle={t('فيديوهات YouTube، TikTok، Instagram Reels والمقاطع المرفوعة بأبعاد 16:9 و9:16.', 'Cinema-framed 16:9 videos and 9:16 vertical reels loaded on demand.')}
       />
 
       {videos.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-[var(--bg-surface-muted)]">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
+          <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
               onClick={() => setActiveCat('all')}
-              className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
-                activeCat === 'all' ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm' : 'text-[var(--text-muted)]'
+              className={`px-4 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+                activeCat === 'all' ? 'bg-[#4F6DCE] text-[#F3F5FA]' : 'text-[#9AA6BB] hover:text-[#F3F5FA] hover:bg-[#151D2D]'
               }`}
             >
               {t('الكل', 'All')}
@@ -58,8 +57,8 @@ export function VideosPage() {
                 key={c.id}
                 type="button"
                 onClick={() => setActiveCat(c.id)}
-                className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
-                  activeCat === c.id ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm' : 'text-[var(--text-muted)]'
+                className={`px-4 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+                  activeCat === c.id ? 'bg-[#4F6DCE] text-[#F3F5FA]' : 'text-[#9AA6BB] hover:text-[#F3F5FA] hover:bg-[#151D2D]'
                 }`}
               >
                 {lang === 'ar' ? c.name_ar : c.name_en || c.name_ar}
@@ -67,17 +66,17 @@ export function VideosPage() {
             ))}
           </div>
 
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-[var(--bg-surface-muted)]">
+          <div className="flex items-center gap-1 p-1 rounded-xl border border-[#263249] bg-[#0D1220]">
             {(['all', '16:9', '9:16'] as const).map((ratio) => (
               <button
                 key={ratio}
                 type="button"
                 onClick={() => setActiveRatio(ratio)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap font-mono-tabular ${
-                  activeRatio === ratio ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm' : 'text-[var(--text-muted)]'
+                  activeRatio === ratio ? 'bg-[#151D2D] text-[#F3F5FA]' : 'text-[#9AA6BB] hover:text-[#F3F5FA]'
                 }`}
               >
-                {ratio === 'all' ? t('الكل', 'All') : ratio === '16:9' ? t('أفقي 16:9', '16:9') : t('عمودي 9:16', '9:16')}
+                {ratio === 'all' ? t('الكل', 'All') : ratio}
               </button>
             ))}
           </div>
@@ -93,8 +92,8 @@ export function VideosPage() {
       ) : filtered.length === 0 ? (
         <EmptyState
           icon={<Film className="w-6 h-6" />}
-          title={t('لا توجد فيديوهات متاحة حالياً', 'No videos available yet')}
-          description={t('أضف فيديوهات YouTube أو TikTok أو Instagram Reels أو ارفع ملفات فيديو من لوحة التحكم.', 'Add YouTube, TikTok, Instagram Reels, or uploaded videos from the Admin Dashboard.')}
+          title={t('لا توجد فيديوهات متاحة حالياً', 'No videos yet')}
+          description={t('أضف فيديوهات YouTube أو TikTok أو Instagram Reels أو ارفع ملفات فيديو من لوحة التحكم.', 'Add YouTube, TikTok, Instagram Reels, or uploaded videos in Admin.')}
         />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
@@ -103,33 +102,34 @@ export function VideosPage() {
               key={v.id}
               type="button"
               onClick={() => setActiveVideo(v)}
-              className={`${cardCls} rounded-2xl overflow-hidden text-start group hover:border-[var(--brand-primary)]`}
+              className="group relative rounded-2xl overflow-hidden border border-[#263249] bg-[#0D1220] text-start hover-glow transition-all"
             >
-              <div className={`relative w-full overflow-hidden bg-[#171B3A] ${v.aspect_ratio === '9:16' ? 'aspect-[9/16]' : 'aspect-video'}`}>
+              <div className={`relative w-full overflow-hidden ${v.aspect_ratio === '9:16' ? 'aspect-[9/16]' : 'aspect-video'}`}>
                 <ImageWithFallback
                   src={v.resolved_thumbnail_url}
                   alt={v.title}
                   fallbackLabel={v.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent flex items-center justify-center">
-                  <span className="w-12 h-12 rounded-full bg-white/90 text-[#171B3A] flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                <div className="absolute inset-0 bg-gradient-to-t from-[#080B12] via-[#080B12]/35 to-transparent" />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="w-14 h-14 rounded-full border border-white/25 bg-[#080B12]/65 backdrop-blur-md text-[#F3F5FA] flex items-center justify-center group-hover:bg-[#4F6DCE] group-hover:border-[#638BFF] group-hover:scale-105 transition-all">
                     <Play className="w-5 h-5 ms-0.5 fill-current" />
                   </span>
                 </div>
-              </div>
-              <div className="p-4 space-y-1.5">
-                <h3 className="text-base font-bold text-[var(--text-primary)] line-clamp-2">{v.title}</h3>
-                <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
-                  <span>{v.platform}</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono-tabular">{v.aspect_ratio}</span>
-                  {v.published_at && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span className="font-mono-tabular">{formatDate(v.published_at, lang)}</span>
-                    </>
-                  )}
+                <div className="absolute bottom-0 inset-x-0 p-5 space-y-1">
+                  <h3 className="font-display text-base font-semibold text-[#F3F5FA] line-clamp-2">{v.title}</h3>
+                  <p className="text-xs text-[#9AA6BB] flex flex-wrap items-center gap-2">
+                    <span>{v.platform}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono-tabular">{v.aspect_ratio}</span>
+                    {v.published_at && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono-tabular">{formatDate(v.published_at, lang)}</span>
+                      </>
+                    )}
+                  </p>
                 </div>
               </div>
             </button>
