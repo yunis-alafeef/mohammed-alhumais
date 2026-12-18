@@ -93,11 +93,11 @@ export function AdminLoginPage() {
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 start-1/2 -translate-x-1/2 w-[38rem] h-[24rem] rounded-full opacity-25 blur-[130px]"
-        style={{ background: 'radial-gradient(circle, #4F6DCE 0%, #287F91 55%, transparent 80%)' }}
+        style={{ background: 'radial-gradient(circle, #C9A45C 0%, #8C6B3A 55%, transparent 80%)' }}
       />
       <div className="relative w-full max-w-md space-y-6">
         <div className="text-center space-y-2.5">
-          <div className="w-14 h-14 mx-auto rounded-2xl border border-[#263249] bg-[#151D2D] text-[#638BFF] flex items-center justify-center shadow-[0_12px_32px_-12px_rgba(79,109,206,0.45)]">
+          <div className="w-14 h-14 mx-auto rounded-2xl border border-[#2A251D] bg-[#15130F] text-[#D8B878] flex items-center justify-center shadow-[0_12px_32px_-12px_rgba(201, 164, 92,0.45)]">
             {status?.needsSetup ? <KeyRound className="w-7 h-7" /> : <ShieldCheck className="w-7 h-7" />}
           </div>
           <h1 className="font-display text-2xl font-bold">
@@ -112,7 +112,7 @@ export function AdminLoginPage() {
           </p>
         </div>
 
-        <div className="rounded-3xl border border-[#263249] bg-[#0D1220] dark:bg-[#0D1220] p-6 sm:p-8 space-y-5 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.85)]">
+        <div className="rounded-3xl border border-[#2A251D] bg-[#0E0D0A] dark:bg-[#0E0D0A] p-6 sm:p-8 space-y-5 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.85)]">
           {loading ? (
             <div className="space-y-3">
               <div className="h-11 skeleton-pulse rounded-xl" />

@@ -72,7 +72,7 @@ export function AdminDashboardPage() {
   return (
     <div className="min-h-screen flex bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex w-64 shrink-0 flex-col border-e border-[var(--border-subtle)] bg-[#0D1220] dark:bg-[#0D1220] sticky top-0 h-screen">
+      <aside className="hidden lg:flex w-64 shrink-0 flex-col border-e border-[var(--border-subtle)] bg-[#0E0D0A] dark:bg-[#0E0D0A] sticky top-0 h-screen">
         <div className="p-5 border-b border-[var(--border-subtle)]">
           <p className="font-display font-bold text-base text-[var(--text-primary)] truncate">
             {t('لوحة التحكم الإدارية', 'Admin Console')}
@@ -91,8 +91,8 @@ export function AdminDashboardPage() {
                 onClick={() => setTab(item.key)}
                 className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-start ${
                   active
-                    ? 'bg-[#4F6DCE]/18 text-[#638BFF] border border-[#4F6DCE]/35'
-                    : 'text-[var(--text-secondary)] hover:bg-[#151D2D] hover:text-[var(--text-primary)] border border-transparent'
+                    ? 'bg-[#C9A45C]/18 text-[#D8B878] border border-[#C9A45C]/35'
+                    : 'text-[var(--text-secondary)] hover:bg-[#15130F] hover:text-[var(--text-primary)] border border-transparent'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -127,9 +127,9 @@ export function AdminDashboardPage() {
 
       {/* Mobile Sidebar Overlay */}
       {sidebarOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden bg-[#05070C]/80 backdrop-blur-sm" onClick={() => setSidebarOpen(false)}>
+        <div className="fixed inset-0 z-50 lg:hidden bg-[#050403]/80 backdrop-blur-sm" onClick={() => setSidebarOpen(false)}>
           <div
-            className="w-72 h-full bg-[#0D1220] dark:bg-[#0D1220] border-e border-[var(--border-subtle)] flex flex-col"
+            className="w-72 h-full bg-[#0E0D0A] dark:bg-[#0E0D0A] border-e border-[var(--border-subtle)] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-4 border-b border-[var(--border-subtle)] flex items-center justify-between">
@@ -151,7 +151,7 @@ export function AdminDashboardPage() {
                     }}
                     className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-start ${
                       tab === item.key
-                        ? 'bg-[#4F6DCE]/18 text-[#638BFF] border border-[#4F6DCE]/35'
+                        ? 'bg-[#C9A45C]/18 text-[#D8B878] border border-[#C9A45C]/35'
                         : 'text-[var(--text-secondary)] border border-transparent'
                     }`}
                   >
@@ -180,7 +180,7 @@ export function AdminDashboardPage() {
 
       {/* Main Workspace */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 h-16 border-b border-[var(--border-subtle)] bg-[#080B12]/88 dark:bg-[#080B12]/88 backdrop-blur-md px-4 sm:px-8 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 h-16 border-b border-[var(--border-subtle)] bg-[#090806]/88 dark:bg-[#090806]/88 backdrop-blur-md px-4 sm:px-8 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
