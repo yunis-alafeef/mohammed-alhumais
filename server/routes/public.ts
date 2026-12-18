@@ -43,32 +43,32 @@ function getClientIp(req: { headers: Record<string, string | string[] | undefine
 }
 
 // Single fast bootstrap payload for initial site hydration
-router.get('/bootstrap', (_req, res) => {
-  const profile = getProfile(true);
-  const socialLinks = getSocialLinks(true);
-  const sections = getWebsiteSections(false);
-  const settings = getWebsiteSettings();
-  const seo = getSeoSettings();
+router.get('/bootstrap', async (_req, res) => {
+  const profile = await getProfile(true);
+  const socialLinks = await getSocialLinks(true);
+  const sections = await getWebsiteSections(false);
+  const settings = await getWebsiteSettings();
+  const seo = await getSeoSettings();
 
   const counts = {
-    posts: (db.prepare("SELECT COUNT(*) AS c FROM blog_posts WHERE status = 'published'").get() as { c: number }).c,
-    videos: (db.prepare('SELECT COUNT(*) AS c FROM videos WHERE is_visible = 1').get() as { c: number }).c,
-    albums: (db.prepare('SELECT COUNT(*) AS c FROM gallery_albums WHERE is_visible = 1').get() as { c: number }).c,
-    images: (db.prepare('SELECT COUNT(*) AS c FROM gallery_images WHERE is_visible = 1').get() as { c: number }).c,
-    journey: (db.prepare('SELECT COUNT(*) AS c FROM journey_items WHERE is_visible = 1').get() as { c: number }).c,
-    interests: (db.prepare('SELECT COUNT(*) AS c FROM interests WHERE is_visible = 1').get() as { c: number }).c,
-    guestbook: (db.prepare("SELECT COUNT(*) AS c FROM guestbook_messages WHERE status = 'approved'").get() as { c: number }).c,
+    posts: (await db.prepare("SELECT COUNT(*) AS c FROM blog_posts WHERE status = 'published'").get() as { c: number }).c,
+    videos: (await db.prepare('SELECT COUNT(*) AS c FROM videos WHERE is_visible = 1').get() as { c: number }).c,
+    albums: (await db.prepare('SELECT COUNT(*) AS c FROM gallery_albums WHERE is_visible = 1').get() as { c: number }).c,
+    images: (await db.prepare('SELECT COUNT(*) AS c FROM gallery_images WHERE is_visible = 1').get() as { c: number }).c,
+    journey: (await db.prepare('SELECT COUNT(*) AS c FROM journey_items WHERE is_visible = 1').get() as { c: number }).c,
+    interests: (await db.prepare('SELECT COUNT(*) AS c FROM interests WHERE is_visible = 1').get() as { c: number }).c,
+    guestbook: (await db.prepare("SELECT COUNT(*) AS c FROM guestbook_messages WHERE status = 'approved'").get() as { c: number }).c,
   };
 
-  const featuredVideos = getVideos({ onlyVisible: true, limit: 6 });
-  const recentPosts = getBlogPosts({ onlyPublished: true, limit: 4 });
-  const albums = getAlbums(true, false).slice(0, 4);
-  const journey = getJourneyItems(true);
-  const interests = getInterests(true);
+  const featuredVideos = await getVideos({ onlyVisible: true, limit: 6 });
+  const recentPosts = await getBlogPosts({ onlyPublished: true, limit: 4 });
+  const albums = (await getAlbums(true, false)).slice(0, 4);
+  const journey = await getJourneyItems(true);
+  const interests = await getInterests(true);
   const guestbook = (
-    db.prepare(
-      "SELECT id, visitor_name, message, status, created_at FROM guestbook_messages WHERE status = 'approved' ORDER BY created_at DESC LIMIT 6"
-    ).all() as Array<Record<string, unknown>>
+    await db.prepare(
+            "SELECT id, visitor_name, message, status, created_at FROM guestbook_messages WHERE status = 'approved' ORDER BY created_at DESC LIMIT 6"
+          ).all() as Array<Record<string, unknown>>
   ).map((g) => ({
     id: Number(g.id),
     visitor_name: String(g.visitor_name),
@@ -93,37 +93,37 @@ router.get('/bootstrap', (_req, res) => {
   });
 });
 
-router.get('/social', (_req, res) => {
-  res.json({ items: getSocialLinks(true) });
+router.get('/social', async (_req, res) => {
+  res.json({ items: await getSocialLinks(true) });
 });
 
-router.get('/videos', (req, res) => {
+router.get('/videos', async (req, res) => {
   const categoryId = req.query.category ? Number(req.query.category) : undefined;
-  const videos = getVideos({
-    onlyVisible: true,
-    categoryId: categoryId && Number.isFinite(categoryId) ? categoryId : undefined,
-  });
-  const categories = db.prepare('SELECT * FROM video_categories ORDER BY sort_order ASC, id ASC').all();
+  const videos = await getVideos({
+      onlyVisible: true,
+      categoryId: categoryId && Number.isFinite(categoryId) ? categoryId : undefined,
+    });
+  const categories = await db.prepare('SELECT * FROM video_categories ORDER BY sort_order ASC, id ASC').all();
   res.json({ items: videos, categories });
 });
 
-router.get('/gallery', (_req, res) => {
-  const albums = getAlbums(true, true);
+router.get('/gallery', async (_req, res) => {
+  const albums = await getAlbums(true, true);
   res.json({ items: albums });
 });
 
-router.get('/blog', (req, res) => {
+router.get('/blog', async (req, res) => {
   const categoryId = req.query.category ? Number(req.query.category) : undefined;
   const tagSlug = typeof req.query.tag === 'string' ? req.query.tag.trim() : undefined;
   const search = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 80) : undefined;
-  const posts = getBlogPosts({
-    onlyPublished: true,
-    categoryId: categoryId && Number.isFinite(categoryId) ? categoryId : undefined,
-    tagSlug: tagSlug || undefined,
-    search: search || undefined,
-  });
-  const categories = db.prepare('SELECT * FROM blog_categories ORDER BY sort_order ASC, id ASC').all();
-  const tags = db.prepare(`
+  const posts = await getBlogPosts({
+      onlyPublished: true,
+      categoryId: categoryId && Number.isFinite(categoryId) ? categoryId : undefined,
+      tagSlug: tagSlug || undefined,
+      search: search || undefined,
+    });
+  const categories = await db.prepare('SELECT * FROM blog_categories ORDER BY sort_order ASC, id ASC').all();
+  const tags = await db.prepare(`
     SELECT t.* FROM tags t
     WHERE EXISTS (
       SELECT 1 FROM blog_post_tags pt
@@ -135,9 +135,9 @@ router.get('/blog', (req, res) => {
   res.json({ items: posts, categories, tags });
 });
 
-router.get('/blog/:slug', (req, res) => {
+router.get('/blog/:slug', async (req, res) => {
   const slug = String(req.params.slug || '').trim();
-  const row = db.prepare(`
+  const row = await db.prepare(`
     SELECT p.*, cm.url AS cover_url, bc.name_ar AS category_name_ar, bc.name_en AS category_name_en
     FROM blog_posts p
     LEFT JOIN media_files cm ON cm.id = p.cover_media_id
@@ -151,40 +151,40 @@ router.get('/blog/:slug', (req, res) => {
     return;
   }
 
-  const post = mapBlogPostRow(row);
-  db.prepare('UPDATE blog_posts SET views_count = views_count + 1 WHERE id = ?').run(post.id);
+  const post = await mapBlogPostRow(row);
+  await db.prepare('UPDATE blog_posts SET views_count = views_count + 1 WHERE id = ?').run(post.id);
 
   // Related posts by same category
-  const related = getBlogPosts({
-    onlyPublished: true,
-    categoryId: post.category_id || undefined,
-    limit: 4,
-  }).filter((p) => p.id !== post.id).slice(0, 3);
+  const related = (await getBlogPosts({
+      onlyPublished: true,
+      categoryId: post.category_id || undefined,
+      limit: 4,
+    })).filter((p) => p.id !== post.id).slice(0, 3);
 
-  const comments = getCommentsWithReplies({ targetType: 'post', targetId: post.id, includeAll: false });
+  const comments = await getCommentsWithReplies({ targetType: 'post', targetId: post.id, includeAll: false });
   res.json({ post: { ...post, views_count: post.views_count + 1 }, related, comments });
 });
 
-router.get('/journey', (_req, res) => {
-  res.json({ items: getJourneyItems(true) });
+router.get('/journey', async (_req, res) => {
+  res.json({ items: await getJourneyItems(true) });
 });
 
-router.get('/interests', (_req, res) => {
-  res.json({ items: getInterests(true) });
+router.get('/interests', async (_req, res) => {
+  res.json({ items: await getInterests(true) });
 });
 
-router.get('/comments', (req, res) => {
+router.get('/comments', async (req, res) => {
   const targetType = req.query.target_type === 'video' ? 'video' : 'post';
   const targetId = Number(req.query.target_id);
   if (!Number.isInteger(targetId) || targetId <= 0) {
     res.status(400).json({ error: 'معرف المحتوى غير صالح.' });
     return;
   }
-  res.json({ items: getCommentsWithReplies({ targetType, targetId, includeAll: false }) });
+  res.json({ items: await getCommentsWithReplies({ targetType, targetId, includeAll: false }) });
 });
 
-router.post('/comments', interactionLimiter, (req, res) => {
-  const settings = getWebsiteSettings();
+router.post('/comments', interactionLimiter, async (req, res) => {
+  const settings = await getWebsiteSettings();
   if (!settings.comments_enabled) {
     res.status(403).json({ error: 'التعليقات متوقفة حالياً.' });
     return;
@@ -205,8 +205,8 @@ router.post('/comments', interactionLimiter, (req, res) => {
   // Ensure target exists
   const exists =
     parsed.data.target_type === 'post'
-      ? db.prepare("SELECT id FROM blog_posts WHERE id = ? AND status = 'published'").get(parsed.data.target_id)
-      : db.prepare('SELECT id FROM videos WHERE id = ? AND is_visible = 1').get(parsed.data.target_id);
+      ? await db.prepare("SELECT id FROM blog_posts WHERE id = ? AND status = 'published'").get(parsed.data.target_id)
+      : await db.prepare('SELECT id FROM videos WHERE id = ? AND is_visible = 1').get(parsed.data.target_id);
   if (!exists) {
     res.status(404).json({ error: 'المحتوى غير موجود.' });
     return;
@@ -215,7 +215,7 @@ router.post('/comments', interactionLimiter, (req, res) => {
   const ipHash = hashIp(getClientIp(req));
   const contentHash = hashContent(`${parsed.data.target_type}:${parsed.data.target_id}:${parsed.data.body}`);
 
-  const duplicate = db.prepare(`
+  const duplicate = await db.prepare(`
     SELECT id FROM comments
     WHERE content_hash = ? AND created_at > datetime('now', '-5 minutes')
     LIMIT 1
@@ -226,19 +226,19 @@ router.post('/comments', interactionLimiter, (req, res) => {
   }
 
   const status = settings.require_comment_moderation ? 'pending' : 'approved';
-  const info = db.prepare(`
+  const info = await db.prepare(`
     INSERT INTO comments (target_type, target_id, author_name, author_email, body, status, ip_hash, content_hash)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
-    parsed.data.target_type,
-    parsed.data.target_id,
-    parsed.data.author_name,
-    parsed.data.author_email || '',
-    parsed.data.body,
-    status,
-    ipHash,
-    contentHash
-  );
+      parsed.data.target_type,
+      parsed.data.target_id,
+      parsed.data.author_name,
+      parsed.data.author_email || '',
+      parsed.data.body,
+      status,
+      ipHash,
+      contentHash
+    );
 
   res.status(201).json({
     ok: true,
@@ -252,8 +252,8 @@ router.post('/comments', interactionLimiter, (req, res) => {
   });
 });
 
-router.post('/comments/reply', interactionLimiter, (req, res) => {
-  const settings = getWebsiteSettings();
+router.post('/comments/reply', interactionLimiter, async (req, res) => {
+  const settings = await getWebsiteSettings();
   if (!settings.comments_enabled) {
     res.status(403).json({ error: 'التعليقات متوقفة حالياً.' });
     return;
@@ -270,14 +270,14 @@ router.post('/comments/reply', interactionLimiter, (req, res) => {
     return;
   }
 
-  const parent = db.prepare("SELECT id FROM comments WHERE id = ? AND status = 'approved'").get(parsed.data.comment_id);
+  const parent = await db.prepare("SELECT id FROM comments WHERE id = ? AND status = 'approved'").get(parsed.data.comment_id);
   if (!parent) {
     res.status(404).json({ error: 'التعليق الأساسي غير موجود.' });
     return;
   }
 
   const status = settings.require_comment_moderation ? 'pending' : 'approved';
-  db.prepare(`
+  await db.prepare(`
     INSERT INTO comment_replies (comment_id, author_name, is_admin, body, status)
     VALUES (?, ?, 0, ?, ?)
   `).run(parsed.data.comment_id, parsed.data.author_name, parsed.data.body, status);
@@ -290,11 +290,11 @@ router.post('/comments/reply', interactionLimiter, (req, res) => {
   });
 });
 
-router.get('/guestbook', (_req, res) => {
+router.get('/guestbook', async (_req, res) => {
   const items = (
-    db.prepare(
-      "SELECT id, visitor_name, message, status, created_at FROM guestbook_messages WHERE status = 'approved' ORDER BY created_at DESC LIMIT 100"
-    ).all() as Array<Record<string, unknown>>
+    await db.prepare(
+            "SELECT id, visitor_name, message, status, created_at FROM guestbook_messages WHERE status = 'approved' ORDER BY created_at DESC LIMIT 100"
+          ).all() as Array<Record<string, unknown>>
   ).map((g) => ({
     id: Number(g.id),
     visitor_name: String(g.visitor_name),
@@ -305,8 +305,8 @@ router.get('/guestbook', (_req, res) => {
   res.json({ items });
 });
 
-router.post('/guestbook', interactionLimiter, (req, res) => {
-  const settings = getWebsiteSettings();
+router.post('/guestbook', interactionLimiter, async (req, res) => {
+  const settings = await getWebsiteSettings();
   if (!settings.guestbook_enabled) {
     res.status(403).json({ error: 'سجل الزوار متوقف حالياً.' });
     return;
@@ -325,7 +325,7 @@ router.post('/guestbook', interactionLimiter, (req, res) => {
 
   const ipHash = hashIp(getClientIp(req));
   const contentHash = hashContent(parsed.data.message);
-  const duplicate = db.prepare(`
+  const duplicate = await db.prepare(`
     SELECT id FROM guestbook_messages
     WHERE content_hash = ? AND created_at > datetime('now', '-10 minutes')
     LIMIT 1
@@ -336,7 +336,7 @@ router.post('/guestbook', interactionLimiter, (req, res) => {
   }
 
   const status = settings.require_guestbook_moderation ? 'pending' : 'approved';
-  db.prepare(`
+  await db.prepare(`
     INSERT INTO guestbook_messages (visitor_name, message, status, ip_hash, content_hash)
     VALUES (?, ?, ?, ?, ?)
   `).run(parsed.data.visitor_name, parsed.data.message, status, ipHash, contentHash);
@@ -352,8 +352,8 @@ router.post('/guestbook', interactionLimiter, (req, res) => {
   });
 });
 
-router.post('/contact', contactLimiter, (req, res) => {
-  const settings = getWebsiteSettings();
+router.post('/contact', contactLimiter, async (req, res) => {
+  const settings = await getWebsiteSettings();
   if (!settings.contact_enabled) {
     res.status(403).json({ error: 'نموذج التواصل متوقف حالياً.' });
     return;
@@ -371,16 +371,16 @@ router.post('/contact', contactLimiter, (req, res) => {
   }
 
   const ipHash = hashIp(getClientIp(req));
-  db.prepare(`
+  await db.prepare(`
     INSERT INTO contact_messages (sender_name, sender_email, subject, message, status, ip_hash)
     VALUES (?, ?, ?, ?, 'new', ?)
   `).run(
-    parsed.data.sender_name,
-    parsed.data.sender_email,
-    parsed.data.subject,
-    parsed.data.message,
-    ipHash
-  );
+        parsed.data.sender_name,
+        parsed.data.sender_email,
+        parsed.data.subject,
+        parsed.data.message,
+        ipHash
+      );
 
   res.status(201).json({
     ok: true,
@@ -388,11 +388,11 @@ router.post('/contact', contactLimiter, (req, res) => {
   });
 });
 
-router.post('/analytics', (req, res) => {
+router.post('/analytics', async (req, res) => {
   const pagePath = typeof req.body?.path === 'string' ? req.body.path.trim().slice(0, 200) : '/';
   const referrer = typeof req.body?.referrer === 'string' ? req.body.referrer.trim().slice(0, 300) : '';
   if (!pagePath.startsWith('/admin') && pagePath.startsWith('/')) {
-    db.prepare(`
+    await db.prepare(`
       INSERT INTO analytics_events (event_type, path, referrer)
       VALUES ('page_view', ?, ?)
     `).run(pagePath, referrer);

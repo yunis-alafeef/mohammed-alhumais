@@ -40,14 +40,14 @@ const DEFAULT_VISIBILITY: ProfileVisibility = {
   showCover: true,
 };
 
-export function getMediaUrlById(id: number | null | undefined): string | null {
+export async function getMediaUrlById(id: number | null | undefined): Promise<string | null> {
   if (!id) return null;
-  const row = db.prepare('SELECT url FROM media_files WHERE id = ?').get(id) as { url: string } | undefined;
+  const row = await db.prepare('SELECT url FROM media_files WHERE id = ?').get(id) as { url: string } | undefined;
   return row ? row.url : null;
 }
 
-export function getProfile(respectVisibility = false): ProfileData {
-  const row = db.prepare(`
+export async function getProfile(respectVisibility = false): Promise<ProfileData> {
+  const row = await db.prepare(`
     SELECT p.*,
       am.url AS avatar_url,
       cm.url AS cover_url
@@ -114,8 +114,8 @@ export function getProfile(respectVisibility = false): ProfileData {
   return data;
 }
 
-export function getWebsiteSettings(): WebsiteSettings {
-  const row = db.prepare(`
+export async function getWebsiteSettings(): Promise<WebsiteSettings> {
+  const row = await db.prepare(`
     SELECT s.*,
       lm.url AS logo_url,
       bm.url AS bg_url
@@ -134,9 +134,9 @@ export function getWebsiteSettings(): WebsiteSettings {
     logo_url: (row?.logo_url as string | null) ?? null,
     default_lang: row?.default_lang === 'en' ? 'en' : 'ar',
     default_theme: row?.default_theme === 'light' ? 'light' : 'dark',
-    primary_color: String(row?.primary_color ?? '#536DFE'),
-    secondary_color: String(row?.secondary_color ?? '#65D6E8'),
-    accent_color: String(row?.accent_color ?? '#A9A7FF'),
+    primary_color: String(row?.primary_color ?? '#C9A45C'),
+    secondary_color: String(row?.secondary_color ?? '#8C6B3A'),
+    accent_color: String(row?.accent_color ?? '#D8B878'),
     font_display: String(row?.font_display ?? 'Alexandria'),
     font_body: String(row?.font_body ?? 'IBM Plex Sans Arabic'),
     button_style: (row?.button_style as WebsiteSettings['button_style']) || 'soft',
@@ -154,8 +154,8 @@ export function getWebsiteSettings(): WebsiteSettings {
   };
 }
 
-export function getSeoSettings(): SeoSettings {
-  const row = db.prepare(`
+export async function getSeoSettings(): Promise<SeoSettings> {
+  const row = await db.prepare(`
     SELECT s.*, om.url AS og_image_url
     FROM seo_settings s
     LEFT JOIN media_files om ON om.id = s.og_image_media_id
@@ -177,12 +177,12 @@ export function getSeoSettings(): SeoSettings {
   };
 }
 
-export function getWebsiteSections(includeHidden = false): WebsiteSection[] {
-  const rows = db.prepare(
-    includeHidden
-      ? 'SELECT * FROM website_sections ORDER BY draft_sort_order ASC, id ASC'
-      : 'SELECT * FROM website_sections ORDER BY sort_order ASC, id ASC'
-  ).all() as Array<Record<string, unknown>>;
+export async function getWebsiteSections(includeHidden = false): Promise<WebsiteSection[]> {
+  const rows = await db.prepare(
+      includeHidden
+        ? 'SELECT * FROM website_sections ORDER BY draft_sort_order ASC, id ASC'
+        : 'SELECT * FROM website_sections ORDER BY sort_order ASC, id ASC'
+    ).all() as Array<Record<string, unknown>>;
 
   return rows.map((r) => ({
     id: Number(r.id),
@@ -206,11 +206,11 @@ export function getWebsiteSections(includeHidden = false): WebsiteSection[] {
   }));
 }
 
-export function getSocialLinks(onlyVisible = true): SocialLink[] {
+export async function getSocialLinks(onlyVisible = true): Promise<SocialLink[]> {
   const sql = onlyVisible
     ? 'SELECT * FROM social_links WHERE is_visible = 1 ORDER BY sort_order ASC, id ASC'
     : 'SELECT * FROM social_links ORDER BY sort_order ASC, id ASC';
-  const rows = db.prepare(sql).all() as Array<Record<string, unknown>>;
+  const rows = await db.prepare(sql).all() as Array<Record<string, unknown>>;
   return rows.map((r) => ({
     id: Number(r.id),
     platform: String(r.platform),
@@ -251,7 +251,7 @@ export function mapVideoRow(r: Record<string, unknown>): VideoItem {
   };
 }
 
-export function getVideos(options: { onlyVisible?: boolean; featuredOnly?: boolean; categoryId?: number; limit?: number } = {}): VideoItem[] {
+export async function getVideos(options: { onlyVisible?: boolean; featuredOnly?: boolean; categoryId?: number; limit?: number } = {}): Promise<VideoItem[]> {
   const conditions: string[] = [];
   const params: Array<string | number> = [];
 
@@ -265,7 +265,7 @@ export function getVideos(options: { onlyVisible?: boolean; featuredOnly?: boole
   const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
   const limitSql = options.limit ? `LIMIT ${Math.max(1, Math.min(200, options.limit))}` : '';
 
-  const rows = db.prepare(`
+  const rows = await db.prepare(`
     SELECT v.*,
       tm.url AS thumb_file_url,
       vm.url AS video_file_url,
@@ -283,9 +283,9 @@ export function getVideos(options: { onlyVisible?: boolean; featuredOnly?: boole
   return rows.map(mapVideoRow);
 }
 
-export function getAlbums(onlyVisible = true, includeImages = false): GalleryAlbum[] {
+export async function getAlbums(onlyVisible = true, includeImages = false): Promise<GalleryAlbum[]> {
   const where = onlyVisible ? 'WHERE a.is_visible = 1' : '';
-  const rows = db.prepare(`
+  const rows = await db.prepare(`
     SELECT a.*,
       cm.url AS cover_url,
       (SELECT COUNT(*) FROM gallery_images gi WHERE gi.album_id = a.id ${onlyVisible ? 'AND gi.is_visible = 1' : ''}) AS images_count
@@ -303,39 +303,39 @@ export function getAlbums(onlyVisible = true, includeImages = false): GalleryAlb
     ORDER BY gi.sort_order ASC, gi.id ASC
   `);
 
-  return rows.map((r) => {
-    const albumId = Number(r.id);
-    const images: GalleryImage[] | undefined = includeImages
-      ? (imageStmt.all(albumId) as Array<Record<string, unknown>>).map((img) => ({
-          id: Number(img.id),
-          album_id: Number(img.album_id),
-          media_id: Number(img.media_id),
-          url: String(img.url),
-          alt_text: String(img.alt_text ?? ''),
-          caption: String(img.caption ?? ''),
-          sort_order: Number(img.sort_order),
-          is_visible: Boolean(img.is_visible),
-          created_at: String(img.created_at ?? ''),
-        }))
-      : undefined;
+  return await Promise.all(rows.map(async (r) => {
+      const albumId = Number(r.id);
+      const images: GalleryImage[] | undefined = includeImages
+        ? (await imageStmt.all(albumId) as Array<Record<string, unknown>>).map((img) => ({
+            id: Number(img.id),
+            album_id: Number(img.album_id),
+            media_id: Number(img.media_id),
+            url: String(img.url),
+            alt_text: String(img.alt_text ?? ''),
+            caption: String(img.caption ?? ''),
+            sort_order: Number(img.sort_order),
+            is_visible: Boolean(img.is_visible),
+            created_at: String(img.created_at ?? ''),
+          }))
+        : undefined;
 
-    return {
-      id: albumId,
-      title: String(r.title),
-      description: String(r.description ?? ''),
-      cover_media_id: (r.cover_media_id as number | null) ?? null,
-      cover_url: (r.cover_url as string | null) ?? (images?.[0]?.url ?? null),
-      is_visible: Boolean(r.is_visible),
-      sort_order: Number(r.sort_order),
-      images_count: Number(r.images_count ?? 0),
-      images,
-      created_at: String(r.created_at ?? ''),
-    };
-  });
+      return {
+        id: albumId,
+        title: String(r.title),
+        description: String(r.description ?? ''),
+        cover_media_id: (r.cover_media_id as number | null) ?? null,
+        cover_url: (r.cover_url as string | null) ?? (images?.[0]?.url ?? null),
+        is_visible: Boolean(r.is_visible),
+        sort_order: Number(r.sort_order),
+        images_count: Number(r.images_count ?? 0),
+        images,
+        created_at: String(r.created_at ?? ''),
+      };
+    }));
 }
 
-function getTagsForPost(postId: number): TagItem[] {
-  const rows = db.prepare(`
+async function getTagsForPost(postId: number): Promise<TagItem[]> {
+  const rows = await db.prepare(`
     SELECT t.id, t.name, t.slug
     FROM tags t
     INNER JOIN blog_post_tags pt ON pt.tag_id = t.id
@@ -345,7 +345,7 @@ function getTagsForPost(postId: number): TagItem[] {
   return rows.map((r) => ({ id: Number(r.id), name: String(r.name), slug: String(r.slug) }));
 }
 
-export function mapBlogPostRow(r: Record<string, unknown>): BlogPost {
+export async function mapBlogPostRow(r: Record<string, unknown>): Promise<BlogPost> {
   const id = Number(r.id);
   return {
     id,
@@ -362,13 +362,13 @@ export function mapBlogPostRow(r: Record<string, unknown>): BlogPost {
     published_at: (r.published_at as string | null) ?? null,
     reading_time_min: Number(r.reading_time_min ?? 1),
     views_count: Number(r.views_count ?? 0),
-    tags: getTagsForPost(id),
+    tags: await getTagsForPost(id),
     created_at: String(r.created_at ?? ''),
     updated_at: String(r.updated_at ?? ''),
   };
 }
 
-export function getBlogPosts(options: { onlyPublished?: boolean; categoryId?: number; tagSlug?: string; search?: string; limit?: number } = {}): BlogPost[] {
+export async function getBlogPosts(options: { onlyPublished?: boolean; categoryId?: number; tagSlug?: string; search?: string; limit?: number } = {}): Promise<BlogPost[]> {
   const conditions: string[] = [];
   const params: Array<string | number> = [];
 
@@ -390,7 +390,7 @@ export function getBlogPosts(options: { onlyPublished?: boolean; categoryId?: nu
   const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
   const limitSql = options.limit ? `LIMIT ${Math.max(1, Math.min(200, options.limit))}` : '';
 
-  const rows = db.prepare(`
+  const rows = await db.prepare(`
     SELECT p.*,
       cm.url AS cover_url,
       bc.name_ar AS category_name_ar,
@@ -403,12 +403,12 @@ export function getBlogPosts(options: { onlyPublished?: boolean; categoryId?: nu
     ${limitSql}
   `).all(...params) as Array<Record<string, unknown>>;
 
-  return rows.map(mapBlogPostRow);
+  return Promise.all(rows.map(mapBlogPostRow));
 }
 
-export function getJourneyItems(onlyVisible = true): JourneyItem[] {
+export async function getJourneyItems(onlyVisible = true): Promise<JourneyItem[]> {
   const where = onlyVisible ? 'WHERE j.is_visible = 1' : '';
-  const rows = db.prepare(`
+  const rows = await db.prepare(`
     SELECT j.*, mf.url AS media_url
     FROM journey_items j
     LEFT JOIN media_files mf ON mf.id = j.media_id
@@ -429,9 +429,9 @@ export function getJourneyItems(onlyVisible = true): JourneyItem[] {
   }));
 }
 
-export function getInterests(onlyVisible = true): InterestItem[] {
+export async function getInterests(onlyVisible = true): Promise<InterestItem[]> {
   const where = onlyVisible ? 'WHERE is_visible = 1' : '';
-  const rows = db.prepare(`
+  const rows = await db.prepare(`
     SELECT * FROM interests ${where} ORDER BY sort_order ASC, id ASC
   `).all() as Array<Record<string, unknown>>;
 
@@ -446,11 +446,11 @@ export function getInterests(onlyVisible = true): InterestItem[] {
   }));
 }
 
-export function getCommentsWithReplies(options: {
+export async function getCommentsWithReplies(options: {
   targetType?: 'post' | 'video';
   targetId?: number;
   includeAll?: boolean;
-}): CommentItem[] {
+}): Promise<CommentItem[]> {
   const conditions: string[] = [];
   const params: Array<string | number> = [];
 
@@ -463,7 +463,7 @@ export function getCommentsWithReplies(options: {
   }
 
   const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
-  const rows = db.prepare(`
+  const rows = await db.prepare(`
     SELECT c.*,
       CASE
         WHEN c.target_type = 'post' THEN (SELECT title FROM blog_posts WHERE id = c.target_id)
@@ -481,29 +481,29 @@ export function getCommentsWithReplies(options: {
       : "SELECT * FROM comment_replies WHERE comment_id = ? AND status = 'approved' ORDER BY created_at ASC, id ASC"
   );
 
-  return rows.map((r) => {
-    const id = Number(r.id);
-    const replies: CommentReply[] = (replyStmt.all(id) as Array<Record<string, unknown>>).map((rep) => ({
-      id: Number(rep.id),
-      comment_id: Number(rep.comment_id),
-      author_name: String(rep.author_name),
-      is_admin: Boolean(rep.is_admin),
-      body: String(rep.body),
-      status: rep.status as CommentReply['status'],
-      created_at: String(rep.created_at ?? ''),
-    }));
+  return await Promise.all(rows.map(async (r) => {
+      const id = Number(r.id);
+      const replies: CommentReply[] = (await replyStmt.all(id) as Array<Record<string, unknown>>).map((rep) => ({
+        id: Number(rep.id),
+        comment_id: Number(rep.comment_id),
+        author_name: String(rep.author_name),
+        is_admin: Boolean(rep.is_admin),
+        body: String(rep.body),
+        status: rep.status as CommentReply['status'],
+        created_at: String(rep.created_at ?? ''),
+      }));
 
-    return {
-      id,
-      target_type: r.target_type === 'video' ? 'video' : 'post',
-      target_id: Number(r.target_id),
-      target_title: (r.target_title as string | null) ?? undefined,
-      author_name: String(r.author_name),
-      ...(options.includeAll ? { author_email: String(r.author_email ?? '') } : {}),
-      body: String(r.body),
-      status: r.status as CommentItem['status'],
-      created_at: String(r.created_at ?? ''),
-      replies,
-    };
-  });
+      return {
+        id,
+        target_type: r.target_type === 'video' ? 'video' : 'post',
+        target_id: Number(r.target_id),
+        target_title: (r.target_title as string | null) ?? undefined,
+        author_name: String(r.author_name),
+        ...(options.includeAll ? { author_email: String(r.author_email ?? '') } : {}),
+        body: String(r.body),
+        status: r.status as CommentItem['status'],
+        created_at: String(r.created_at ?? ''),
+        replies,
+      };
+    }));
 }

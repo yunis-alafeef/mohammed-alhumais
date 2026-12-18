@@ -17,7 +17,7 @@ export function JourneyPage() {
       <div
         aria-hidden="true"
         className="pointer-events-none absolute top-0 start-1/3 w-[34rem] h-[22rem] rounded-full opacity-20 blur-[120px]"
-        style={{ background: 'radial-gradient(circle, #4F6DCE 0%, #287F91 55%, transparent 80%)' }}
+        style={{ background: 'radial-gradient(circle, #C9A45C 0%, #8C6B3A 55%, transparent 80%)' }}
       />
       <div className="relative max-w-4xl mx-auto px-5 sm:px-8 space-y-12">
         <MotionReveal>
@@ -41,15 +41,15 @@ export function JourneyPage() {
             )}
           />
         ) : (
-          <div className="relative ps-8 sm:ps-10 border-s border-[#263249] space-y-12">
+          <div className="relative ps-8 sm:ps-10 border-s border-[#2A251D] space-y-12">
             {journey.map((item, idx) => (
               <MotionReveal key={item.id} delay={Math.min(idx * 0.05, 0.25)} className="relative">
                 <span
                   aria-hidden="true"
-                  className="absolute -start-[2.375rem] sm:-start-[2.875rem] top-1.5 w-3 h-3 rounded-full bg-[#638BFF] ring-4 ring-[#080B12] shadow-[0_0_16px_rgba(99,139,255,0.65)]"
+                  className="absolute -start-[2.375rem] sm:-start-[2.875rem] top-1.5 w-3 h-3 rounded-full bg-[#D8B878] ring-4 ring-[#090806] shadow-[0_0_16px_rgba(216, 184, 120,0.65)]"
                 />
                 <div className="space-y-3 pb-10 border-b border-[var(--border-subtle)] last:border-b-0">
-                  <p className="font-mono-tabular text-xs font-medium tracking-wider text-[#638BFF]">
+                  <p className="font-mono-tabular text-xs font-medium tracking-wider text-[#D8B878]">
                     {item.date_label}
                   </p>
                   <h2 className="font-display text-2xl font-bold text-[var(--text-primary)]">
@@ -61,7 +61,7 @@ export function JourneyPage() {
                     </p>
                   )}
                   {item.media_url && (
-                    <div className="rounded-2xl overflow-hidden border border-[#263249] bg-[#0D1220] max-w-xl mt-4">
+                    <div className="rounded-2xl overflow-hidden border border-[#2A251D] bg-[#0E0D0A] max-w-xl mt-4">
                       <ImageWithFallback
                         src={item.media_url}
                         alt={item.title}
@@ -88,7 +88,7 @@ export function InterestsPage() {
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-20 end-1/4 w-[36rem] h-[22rem] rounded-full opacity-20 blur-[120px]"
-        style={{ background: 'radial-gradient(circle, #287F91 0%, #4F6DCE 55%, transparent 80%)' }}
+        style={{ background: 'radial-gradient(circle, #8C6B3A 0%, #C9A45C 55%, transparent 80%)' }}
       />
       <div className="relative max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 space-y-12">
         <MotionReveal>
@@ -120,7 +120,7 @@ export function InterestsPage() {
                 className="group pb-8 border-b border-[var(--border-subtle)] space-y-4"
               >
                 <div className="flex items-center justify-between">
-                  <div className="w-12 h-12 rounded-2xl border border-[#263249] bg-[#151D2D] text-[#638BFF] flex items-center justify-center group-hover:border-[#638BFF]/60 transition-colors">
+                  <div className="w-12 h-12 rounded-2xl border border-[#2A251D] bg-[#15130F] text-[#D8B878] flex items-center justify-center group-hover:border-[#D8B878]/60 transition-colors">
                     {renderInterestIcon(item.icon_key)}
                   </div>
                   <span className="font-mono-tabular text-xs text-[var(--text-muted)]">
@@ -203,7 +203,7 @@ export function GuestbookPage() {
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-20 start-1/3 w-[36rem] h-[22rem] rounded-full opacity-20 blur-[120px]"
-        style={{ background: 'radial-gradient(circle, #4F6DCE 0%, #287F91 55%, transparent 80%)' }}
+        style={{ background: 'radial-gradient(circle, #C9A45C 0%, #8C6B3A 55%, transparent 80%)' }}
       />
       <div className="relative max-w-4xl mx-auto px-5 sm:px-8 space-y-12">
         <MotionReveal>
@@ -220,7 +220,7 @@ export function GuestbookPage() {
         {site?.settings.guestbook_enabled !== false && (
           <form
             onSubmit={handleSubmit}
-            className="rounded-3xl border border-[#263249] bg-[#0D1220] dark:bg-[#0D1220] p-6 sm:p-8 space-y-5"
+            className="rounded-3xl border border-[#2A251D] bg-[#0E0D0A] dark:bg-[#0E0D0A] p-6 sm:p-8 space-y-5"
           >
             <input
               type="text"
@@ -265,7 +265,7 @@ export function GuestbookPage() {
               <button
                 type="submit"
                 disabled={sending}
-                className="btn-shape inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-[#F3F5FA] bg-[#4F6DCE] hover:bg-[#638BFF] transition-colors disabled:opacity-60"
+                className="btn-shape inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-[#14110B] btn-gold transition-colors disabled:opacity-60"
               >
                 <Send className="w-4 h-4" />
                 <span>{sending ? t('جاري الإرسال...', 'Sending...') : t('إرسال الرسالة', 'Send Message')}</span>
@@ -299,7 +299,7 @@ export function GuestbookPage() {
                   “{m.message}”
                 </p>
                 <footer className="flex items-center justify-between gap-4 text-xs">
-                  <span className="font-semibold text-[#638BFF]">{m.visitor_name}</span>
+                  <span className="font-semibold text-[#D8B878]">{m.visitor_name}</span>
                   <span className="font-mono-tabular text-[var(--text-muted)]">{formatDate(m.created_at, lang)}</span>
                 </footer>
               </blockquote>
@@ -359,7 +359,7 @@ export function ContactPage() {
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-20 end-1/4 w-[38rem] h-[24rem] rounded-full opacity-22 blur-[120px]"
-        style={{ background: 'radial-gradient(circle, #4F6DCE 0%, #287F91 55%, transparent 80%)' }}
+        style={{ background: 'radial-gradient(circle, #C9A45C 0%, #8C6B3A 55%, transparent 80%)' }}
       />
       <div className="relative max-w-6xl mx-auto px-5 sm:px-8 lg:px-10 space-y-12">
         <MotionReveal>
@@ -376,7 +376,7 @@ export function ContactPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           <div className="lg:col-span-5 space-y-10">
             <div className="space-y-4">
-              <p className="font-mono-tabular text-xs tracking-wider text-[#638BFF]">
+              <p className="font-mono-tabular text-xs tracking-wider text-[#D8B878]">
                 {t('قنوات الاتصال المباشرة', 'DIRECT CHANNELS')}
               </p>
               {profile.email || profile.phone || profile.website_url ? (
@@ -384,13 +384,13 @@ export function ContactPage() {
                   {profile.email && (
                     <a
                       href={`mailto:${profile.email}`}
-                      className="py-4 flex items-center justify-between gap-4 group hover:text-[#638BFF] transition-colors"
+                      className="py-4 flex items-center justify-between gap-4 group hover:text-[#D8B878] transition-colors"
                     >
                       <span className="inline-flex items-center gap-3 text-[var(--text-muted)]">
-                        <Mail className="w-4 h-4 text-[#638BFF]" />
+                        <Mail className="w-4 h-4 text-[#D8B878]" />
                         <span>{t('البريد', 'Email')}</span>
                       </span>
-                      <span dir="ltr" className="truncate text-[var(--text-primary)] group-hover:text-[#638BFF] transition-colors">
+                      <span dir="ltr" className="truncate text-[var(--text-primary)] group-hover:text-[#D8B878] transition-colors">
                         {profile.email}
                       </span>
                     </a>
@@ -398,13 +398,13 @@ export function ContactPage() {
                   {profile.phone && (
                     <a
                       href={`tel:${profile.phone}`}
-                      className="py-4 flex items-center justify-between gap-4 group hover:text-[#638BFF] transition-colors"
+                      className="py-4 flex items-center justify-between gap-4 group hover:text-[#D8B878] transition-colors"
                     >
                       <span className="inline-flex items-center gap-3 text-[var(--text-muted)]">
-                        <Phone className="w-4 h-4 text-[#638BFF]" />
+                        <Phone className="w-4 h-4 text-[#D8B878]" />
                         <span>{t('الهاتف', 'Phone')}</span>
                       </span>
-                      <span dir="ltr" className="font-mono-tabular text-[var(--text-primary)] group-hover:text-[#638BFF] transition-colors">
+                      <span dir="ltr" className="font-mono-tabular text-[var(--text-primary)] group-hover:text-[#D8B878] transition-colors">
                         {profile.phone}
                       </span>
                     </a>
@@ -414,13 +414,13 @@ export function ContactPage() {
                       href={getSafeHref(profile.website_url)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="py-4 flex items-center justify-between gap-4 group hover:text-[#638BFF] transition-colors"
+                      className="py-4 flex items-center justify-between gap-4 group hover:text-[#D8B878] transition-colors"
                     >
                       <span className="inline-flex items-center gap-3 text-[var(--text-muted)]">
-                        <Globe className="w-4 h-4 text-[#638BFF]" />
+                        <Globe className="w-4 h-4 text-[#D8B878]" />
                         <span>{t('الموقع', 'Website')}</span>
                       </span>
-                      <span dir="ltr" className="truncate text-[var(--text-primary)] group-hover:text-[#638BFF] transition-colors">
+                      <span dir="ltr" className="truncate text-[var(--text-primary)] group-hover:text-[#D8B878] transition-colors">
                         {profile.website_url.replace(/^https?:\/\//, '')}
                       </span>
                     </a>
@@ -438,7 +438,7 @@ export function ContactPage() {
 
             {socialLinks.length > 0 && (
               <div className="space-y-4">
-                <p className="font-mono-tabular text-xs tracking-wider text-[#638BFF]">
+                <p className="font-mono-tabular text-xs tracking-wider text-[#D8B878]">
                   {t('الحسابات الاجتماعية', 'SOCIAL PRESENCE')}
                 </p>
                 <div className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
@@ -448,13 +448,13 @@ export function ContactPage() {
                       href={getSafeHref(s.url)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="py-3.5 flex items-center justify-between gap-4 group text-sm text-[var(--text-secondary)] hover:text-[#F3F5FA] transition-colors"
+                      className="py-3.5 flex items-center justify-between gap-4 group text-sm text-[var(--text-secondary)] hover:text-[#F5F1E8] transition-colors"
                     >
                       <span className="inline-flex items-center gap-3">
-                        <span className="text-[#638BFF]">{renderPlatformIcon(s.icon_key, 'w-4 h-4')}</span>
+                        <span className="text-[#D8B878]">{renderPlatformIcon(s.icon_key, 'w-4 h-4')}</span>
                         <span className="font-medium">{s.label}</span>
                       </span>
-                      <ArrowUpLeft className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[#638BFF] transition-colors" />
+                      <ArrowUpLeft className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[#D8B878] transition-colors" />
                     </a>
                   ))}
                 </div>
@@ -466,7 +466,7 @@ export function ContactPage() {
             {settings.contact_enabled ? (
               <form
                 onSubmit={handleSubmit}
-                className="rounded-3xl border border-[#263249] bg-[#0D1220] dark:bg-[#0D1220] p-6 sm:p-10 space-y-5 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.75)]"
+                className="rounded-3xl border border-[#2A251D] bg-[#0E0D0A] dark:bg-[#0E0D0A] p-6 sm:p-10 space-y-5 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.75)]"
               >
                 <input
                   type="text"
@@ -534,7 +534,7 @@ export function ContactPage() {
                   <button
                     type="submit"
                     disabled={sending}
-                    className="btn-shape inline-flex items-center gap-2.5 px-7 py-3.5 text-sm font-semibold text-[#F3F5FA] bg-[#4F6DCE] hover:bg-[#638BFF] transition-colors disabled:opacity-60 shadow-[0_14px_34px_-12px_rgba(79,109,206,0.55)]"
+                    className="btn-shape inline-flex items-center gap-2.5 px-7 py-3.5 text-sm font-semibold text-[#14110B] btn-gold transition-colors disabled:opacity-60 shadow-[0_14px_34px_-12px_rgba(201, 164, 92,0.55)]"
                   >
                     <Send className="w-4 h-4" />
                     <span>{sending ? t('جاري الإرسال...', 'Sending...') : t('إرسال الرسالة', 'Send Message')}</span>

@@ -133,7 +133,7 @@ export function MediaLibraryPanel() {
                     {formatBytes(m.size_bytes)} · {m.mime_type.split('/')[1]}
                   </p>
                   {m.usages && m.usages.length > 0 ? (
-                    <p className="text-[11px] text-[#638BFF]">
+                    <p className="text-[11px] text-[#D8B878]">
                       {t('مستخدم في:', 'Used in:')} {m.usages.join('، ')}
                     </p>
                   ) : (
@@ -273,7 +273,7 @@ export function WebsiteBuilderPanel({ onPublished }: { onPublished: () => void }
         </div>
       </div>
 
-      {notice && <p className="text-sm font-medium text-[#638BFF]">{notice}</p>}
+      {notice && <p className="text-sm font-medium text-[#D8B878]">{notice}</p>}
 
       <div className="space-y-3">
         {sections.map((s, idx) => (

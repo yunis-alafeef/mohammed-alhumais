@@ -140,7 +140,7 @@ export function ProfileManagerPanel({ onSaved }: { onSaved: () => void }) {
         <div className="pt-3 border-t border-[var(--border-subtle)] space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium">{t('حقول معلومات إضافية اختيارية', 'Optional Extra Info')}</span>
-            <button type="button" onClick={addExtraInfo} className="inline-flex items-center gap-1 text-xs font-medium text-[#638BFF] hover:text-[#F3F5FA] transition-colors">
+            <button type="button" onClick={addExtraInfo} className="inline-flex items-center gap-1 text-xs font-medium text-[#D8B878] hover:text-[#F5F1E8] transition-colors">
               <Plus className="w-3.5 h-3.5" />
               <span>{t('إضافة حقل', 'Add Field')}</span>
             </button>
@@ -222,7 +222,7 @@ export function ProfileManagerPanel({ onSaved }: { onSaved: () => void }) {
                     visibility: { ...profile.visibility, [key]: e.target.checked },
                   })
                 }
-                className="accent-[#4F6DCE]"
+                className="accent-[#C9A45C]"
               />
               <span>{label}</span>
             </label>
@@ -231,7 +231,7 @@ export function ProfileManagerPanel({ onSaved }: { onSaved: () => void }) {
       </div>
 
       <div className="flex items-center justify-between gap-4">
-        <span className="text-sm text-[#638BFF]">{notice}</span>
+        <span className="text-sm text-[#D8B878]">{notice}</span>
         <button
           type="submit"
           disabled={saving}
@@ -360,11 +360,11 @@ export function SocialManagerPanel({ onSaved }: { onSaved: () => void }) {
           <InputField label={t('وصف اختياري', 'Optional Description')} value={editing.description || ''} onChange={(v) => setEditing({ ...editing, description: v })} />
           <div className="flex flex-wrap items-center gap-6 text-xs">
             <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" checked={editing.show_qr ?? true} onChange={(e) => setEditing({ ...editing, show_qr: e.target.checked })} className="accent-[#4F6DCE]" />
+              <input type="checkbox" checked={editing.show_qr ?? true} onChange={(e) => setEditing({ ...editing, show_qr: e.target.checked })} className="accent-[#C9A45C]" />
               <span>{t('إتاحة رمز QR', 'Enable QR Code')}</span>
             </label>
             <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" checked={editing.is_visible ?? true} onChange={(e) => setEditing({ ...editing, is_visible: e.target.checked })} className="accent-[#4F6DCE]" />
+              <input type="checkbox" checked={editing.is_visible ?? true} onChange={(e) => setEditing({ ...editing, is_visible: e.target.checked })} className="accent-[#C9A45C]" />
               <span>{t('ظاهر للزوار', 'Visible publicly')}</span>
             </label>
           </div>
@@ -389,7 +389,7 @@ export function SocialManagerPanel({ onSaved }: { onSaved: () => void }) {
           {items.map((item, idx) => (
             <div key={item.id} className="p-4 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#4F6DCE]/15 border border-[#263249] text-[#638BFF] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#C9A45C]/15 border border-[#2A251D] text-[#D8B878] flex items-center justify-center shrink-0">
                   {renderPlatformIcon(item.icon_key, 'w-5 h-5')}
                 </div>
                 <div className="min-w-0">

@@ -39,7 +39,7 @@ export function hashContent(text: string): string {
   return crypto.createHash('sha256').update(text.trim().toLowerCase()).digest('hex').slice(0, 24);
 }
 
-export function createSession(adminId: number, req: Request): { token: string; expiresAt: string } {
+export async function createSession(adminId: number, req: Request): Promise<{ token: string; expiresAt: string }> {
   const token = crypto.randomBytes(32).toString('hex');
   const tokenHash = hashToken(token);
   const expiresAt = new Date(Date.now() + SESSION_DURATION_MS).toISOString();
@@ -47,9 +47,9 @@ export function createSession(adminId: number, req: Request): { token: string; e
   const ua = String(req.headers['user-agent'] || '').slice(0, 255);
 
   // Prune expired sessions periodically
-  db.prepare(`DELETE FROM admin_sessions WHERE expires_at < datetime('now')`).run();
+  await db.prepare(`DELETE FROM admin_sessions WHERE expires_at < datetime('now')`).run();
 
-  db.prepare(`
+  await db.prepare(`
     INSERT INTO admin_sessions (admin_id, token_hash, expires_at, ip_address, user_agent)
     VALUES (?, ?, ?, ?, ?)
   `).run(adminId, tokenHash, expiresAt, ip, ua);
@@ -64,7 +64,7 @@ export function extractBearerToken(req: Request): string | null {
   return token.length >= 32 ? token : null;
 }
 
-export function requireAdmin(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
+export async function requireAdmin(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
   const token = extractBearerToken(req);
   if (!token) {
     res.status(401).json({ error: 'غير مصرح. يرجى تسجيل الدخول أولاً.' });
@@ -72,7 +72,7 @@ export function requireAdmin(req: AuthenticatedRequest, res: Response, next: Nex
   }
 
   const tokenHash = hashToken(token);
-  const row = db.prepare(`
+  const row = await db.prepare(`
     SELECT
       u.id, u.username, u.email, u.display_name, u.role, u.created_at, u.last_login_at,
       s.expires_at
@@ -88,7 +88,7 @@ export function requireAdmin(req: AuthenticatedRequest, res: Response, next: Nex
   }
 
   if (new Date(row.expires_at).getTime() <= Date.now()) {
-    db.prepare('DELETE FROM admin_sessions WHERE token_hash = ?').run(tokenHash);
+    await db.prepare('DELETE FROM admin_sessions WHERE token_hash = ?').run(tokenHash);
     res.status(401).json({ error: 'انتهت صلاحية الجلسة. يرجى إعادة تسجيل الدخول.' });
     return;
   }
@@ -106,15 +106,15 @@ export function requireAdmin(req: AuthenticatedRequest, res: Response, next: Nex
   next();
 }
 
-export function logAudit(
+export async function logAudit(
   adminId: number | null,
   action: string,
   entityType: string,
   entityId: string | number | null,
   details = ''
-): void {
+): Promise<void> {
   try {
-    db.prepare(`
+    await db.prepare(`
       INSERT INTO audit_logs (admin_id, action, entity_type, entity_id, details)
       VALUES (?, ?, ?, ?, ?)
     `).run(adminId, action, entityType, entityId !== null ? String(entityId) : null, details.slice(0, 400));

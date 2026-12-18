@@ -23,8 +23,8 @@ const authRateLimiter = createRateLimiter({
 });
 
 // Check whether first-run setup is needed (returns NO sensitive data)
-router.get('/status', (_req, res) => {
-  const count = (db.prepare('SELECT COUNT(*) AS c FROM admin_users').get() as { c: number }).c;
+router.get('/status', async (_req, res) => {
+  const count = (await db.prepare('SELECT COUNT(*) AS c FROM admin_users').get() as { c: number }).c;
   const setupTokenRequired = Boolean(process.env.ADMIN_SETUP_TOKEN && process.env.ADMIN_SETUP_TOKEN.trim().length > 0);
   res.json({
     needsSetup: count === 0,
@@ -34,7 +34,7 @@ router.get('/status', (_req, res) => {
 });
 
 // One-time atomic first-run admin setup
-router.post('/setup', authRateLimiter, (req, res) => {
+router.post('/setup', authRateLimiter, async (req, res) => {
   const parsed = setupAdminSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message || 'بيانات غير صالحة.' });
@@ -55,31 +55,31 @@ router.post('/setup', authRateLimiter, (req, res) => {
   const passwordHash = hashPassword(parsed.data.password);
 
   try {
-    const result = runInTransaction(() => {
-      const existingCount = (db.prepare('SELECT COUNT(*) AS c FROM admin_users').get() as { c: number }).c;
-      if (existingCount > 0) {
-        return null;
-      }
+    const result = await runInTransaction(async (tx) => {
+          const existingCount = (await tx.prepare('SELECT COUNT(*) AS c FROM admin_users').get() as { c: number }).c;
+          if (existingCount > 0) {
+            return null;
+          }
 
-      const info = db.prepare(`
+          const info = await tx.prepare(`
         INSERT INTO admin_users (username, email, display_name, password_hash, role, last_login_at)
         VALUES (?, ?, ?, ?, 'owner', datetime('now'))
       `).run(parsed.data.username, parsed.data.email, parsed.data.display_name, passwordHash);
 
-      return Number(info.lastInsertRowid);
-    });
+          return Number(info.lastInsertRowid);
+        });
 
     if (result === null) {
       res.status(409).json({ error: 'تم إعداد حساب المدير مسبقاً. يرجى تسجيل الدخول.' });
       return;
     }
 
-    const session = createSession(result, req);
-    logAudit(result, 'ADMIN_SETUP', 'admin_user', result, 'تهيئة أول حساب إداري');
+    const session = await createSession(result, req);
+    await logAudit(result, 'ADMIN_SETUP', 'admin_user', result, 'تهيئة أول حساب إداري');
 
-    const user = db.prepare(
-      'SELECT id, username, email, display_name, role, created_at, last_login_at FROM admin_users WHERE id = ?'
-    ).get(result);
+    const user = await db.prepare(
+          'SELECT id, username, email, display_name, role, created_at, last_login_at FROM admin_users WHERE id = ?'
+        ).get(result);
 
     res.status(201).json({
       token: session.token,
@@ -97,7 +97,7 @@ router.post('/setup', authRateLimiter, (req, res) => {
 });
 
 // Login endpoint with scrypt verification + optional ADMIN_BOOTSTRAP_PASSWORD env override
-router.post('/login', authRateLimiter, (req, res) => {
+router.post('/login', authRateLimiter, async (req, res) => {
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message || 'بيانات الدخول غير صالحة.' });
@@ -105,7 +105,7 @@ router.post('/login', authRateLimiter, (req, res) => {
   }
 
   const { identifier, password } = parsed.data;
-  const user = db.prepare(`
+  const user = await db.prepare(`
     SELECT id, username, email, display_name, password_hash, role, created_at, last_login_at
     FROM admin_users
     WHERE username = ? OR email = ?
@@ -146,9 +146,9 @@ router.post('/login', authRateLimiter, (req, res) => {
     return;
   }
 
-  db.prepare("UPDATE admin_users SET last_login_at = datetime('now') WHERE id = ?").run(user.id);
-  const session = createSession(user.id, req);
-  logAudit(user.id, 'LOGIN', 'admin_user', user.id, 'تسجيل دخول إلى لوحة التحكم');
+  await db.prepare("UPDATE admin_users SET last_login_at = datetime('now') WHERE id = ?").run(user.id);
+  const session = await createSession(user.id, req);
+  await logAudit(user.id, 'LOGIN', 'admin_user', user.id, 'تسجيل دخول إلى لوحة التحكم');
 
   res.json({
     token: session.token,
@@ -169,22 +169,22 @@ router.get('/me', requireAdmin, (req: AuthenticatedRequest, res) => {
   res.json({ user: req.admin });
 });
 
-router.post('/logout', requireAdmin, (req: AuthenticatedRequest, res) => {
+router.post('/logout', requireAdmin, async (req: AuthenticatedRequest, res) => {
   if (req.sessionTokenHash) {
-    db.prepare('DELETE FROM admin_sessions WHERE token_hash = ?').run(req.sessionTokenHash);
+    await db.prepare('DELETE FROM admin_sessions WHERE token_hash = ?').run(req.sessionTokenHash);
   }
-  logAudit(req.admin?.id ?? null, 'LOGOUT', 'admin_user', req.admin?.id ?? null, 'تسجيل خروج');
+  await logAudit(req.admin?.id ?? null, 'LOGOUT', 'admin_user', req.admin?.id ?? null, 'تسجيل خروج');
   res.json({ ok: true });
 });
 
-router.post('/change-password', requireAdmin, (req: AuthenticatedRequest, res) => {
+router.post('/change-password', requireAdmin, async (req: AuthenticatedRequest, res) => {
   const parsed = changePasswordSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message || 'بيانات غير صالحة.' });
     return;
   }
 
-  const row = db.prepare('SELECT password_hash FROM admin_users WHERE id = ?').get(req.admin!.id) as
+  const row = await db.prepare('SELECT password_hash FROM admin_users WHERE id = ?').get(req.admin!.id) as
     | { password_hash: string }
     | undefined;
   if (!row || !verifyPassword(parsed.data.current_password, row.password_hash)) {
@@ -193,17 +193,17 @@ router.post('/change-password', requireAdmin, (req: AuthenticatedRequest, res) =
   }
 
   const newHash = hashPassword(parsed.data.new_password);
-  db.prepare('UPDATE admin_users SET password_hash = ? WHERE id = ?').run(newHash, req.admin!.id);
+  await db.prepare('UPDATE admin_users SET password_hash = ? WHERE id = ?').run(newHash, req.admin!.id);
   // Revoke all other sessions for safety
-  db.prepare('DELETE FROM admin_sessions WHERE admin_id = ? AND token_hash != ?').run(
-    req.admin!.id,
-    req.sessionTokenHash || ''
-  );
-  logAudit(req.admin!.id, 'CHANGE_PASSWORD', 'admin_user', req.admin!.id, 'تغيير كلمة مرور الحساب الإداري');
+  await db.prepare('DELETE FROM admin_sessions WHERE admin_id = ? AND token_hash != ?').run(
+        req.admin!.id,
+        req.sessionTokenHash || ''
+      );
+  await logAudit(req.admin!.id, 'CHANGE_PASSWORD', 'admin_user', req.admin!.id, 'تغيير كلمة مرور الحساب الإداري');
   res.json({ ok: true });
 });
 
-router.patch('/account', requireAdmin, (req: AuthenticatedRequest, res) => {
+router.patch('/account', requireAdmin, async (req: AuthenticatedRequest, res) => {
   const schema = z.object({
     display_name: z.string().trim().min(2).max(80),
     email: z.string().trim().email('البريد الإلكتروني غير صالح').max(120),
@@ -215,15 +215,15 @@ router.patch('/account', requireAdmin, (req: AuthenticatedRequest, res) => {
   }
 
   try {
-    db.prepare('UPDATE admin_users SET display_name = ?, email = ? WHERE id = ?').run(
-      parsed.data.display_name,
-      parsed.data.email,
-      req.admin!.id
-    );
-    logAudit(req.admin!.id, 'UPDATE_ACCOUNT', 'admin_user', req.admin!.id, 'تحديث بيانات الحساب الإداري');
-    const user = db.prepare(
-      'SELECT id, username, email, display_name, role, created_at, last_login_at FROM admin_users WHERE id = ?'
-    ).get(req.admin!.id);
+    await db.prepare('UPDATE admin_users SET display_name = ?, email = ? WHERE id = ?').run(
+            parsed.data.display_name,
+            parsed.data.email,
+            req.admin!.id
+          );
+    await logAudit(req.admin!.id, 'UPDATE_ACCOUNT', 'admin_user', req.admin!.id, 'تحديث بيانات الحساب الإداري');
+    const user = await db.prepare(
+          'SELECT id, username, email, display_name, role, created_at, last_login_at FROM admin_users WHERE id = ?'
+        ).get(req.admin!.id);
     res.json({ user });
   } catch {
     res.status(409).json({ error: 'البريد الإلكتروني مستخدم بالفعل.' });

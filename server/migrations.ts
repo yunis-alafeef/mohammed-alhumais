@@ -1,9 +1,9 @@
-import { db, runInTransaction } from './db.ts';
+import { db, runInTransaction, type Db } from './db.ts';
 
 interface Migration {
   version: number;
   name: string;
-  up: () => void;
+  up: (db: Db) => Promise<void>;
 }
 
 const DEFAULT_VISIBILITY_JSON = JSON.stringify({
@@ -37,8 +37,8 @@ const migrations: Migration[] = [
   {
     version: 1,
     name: 'initial_schema',
-    up: () => {
-      db.exec(`
+    up: async (db: Db) => {
+      await db.exec(`
         CREATE TABLE IF NOT EXISTS admin_users (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           username TEXT NOT NULL UNIQUE COLLATE NOCASE,
@@ -310,9 +310,9 @@ const migrations: Migration[] = [
           logo_media_id INTEGER,
           default_lang TEXT NOT NULL DEFAULT 'ar' CHECK (default_lang IN ('ar', 'en')),
           default_theme TEXT NOT NULL DEFAULT 'dark' CHECK (default_theme IN ('dark', 'light')),
-          primary_color TEXT NOT NULL DEFAULT '#536DFE',
-          secondary_color TEXT NOT NULL DEFAULT '#65D6E8',
-          accent_color TEXT NOT NULL DEFAULT '#A9A7FF',
+          primary_color TEXT NOT NULL DEFAULT '#C9A45C',
+          secondary_color TEXT NOT NULL DEFAULT '#8C6B3A',
+          accent_color TEXT NOT NULL DEFAULT '#D8B878',
           font_display TEXT NOT NULL DEFAULT 'Alexandria',
           font_body TEXT NOT NULL DEFAULT 'IBM Plex Sans Arabic',
           button_style TEXT NOT NULL DEFAULT 'soft' CHECK (button_style IN ('soft', 'rounded', 'sharp')),
@@ -369,23 +369,23 @@ const migrations: Migration[] = [
   {
     version: 2,
     name: 'initialize_empty_structural_rows',
-    up: () => {
+    up: async (db: Db) => {
       // ONLY empty technical rows & structural section definitions — NO fake personal content!
       const insertProfile = db.prepare(`
         INSERT OR IGNORE INTO profile (id, name_ar, name_en, visibility_json)
         VALUES (1, 'محمد الهميس', 'Mohammed Al-Humaisi', ?)
       `);
-      insertProfile.run(DEFAULT_VISIBILITY_JSON);
+      await insertProfile.run(DEFAULT_VISIBILITY_JSON);
 
       const insertSettings = db.prepare(`
         INSERT OR IGNORE INTO website_settings (id) VALUES (1)
       `);
-      insertSettings.run();
+      await insertSettings.run();
 
       const insertSeo = db.prepare(`
         INSERT OR IGNORE INTO seo_settings (id) VALUES (1)
       `);
-      insertSeo.run();
+      await insertSeo.run();
 
       const insertSection = db.prepare(`
         INSERT OR IGNORE INTO website_sections (
@@ -395,26 +395,65 @@ const migrations: Migration[] = [
         ) VALUES (?, ?, ?, ?, ?, 1, ?, '{}', ?, ?, ?, ?, 1, ?, '{}', 0)
       `);
       for (const s of DEFAULT_SECTIONS) {
-        insertSection.run(
-          s.key,
-          s.title_ar,
-          s.title_en,
-          s.subtitle_ar,
-          s.subtitle_en,
-          s.sort_order,
-          s.title_ar,
-          s.title_en,
-          s.subtitle_ar,
-          s.subtitle_en,
-          s.sort_order
-        );
+        await insertSection.run(
+                    s.key,
+                    s.title_ar,
+                    s.title_en,
+                    s.subtitle_ar,
+                    s.subtitle_en,
+                    s.sort_order,
+                    s.title_ar,
+                    s.title_en,
+                    s.subtitle_ar,
+                    s.subtitle_en,
+                    s.sort_order
+                  );
+      }
+    },
+  },
+  {
+    version: 3,
+    name: 'seed_default_instagram_snapchat_links',
+    up: async (db: Db) => {
+      // Default official platforms (Instagram + Snapchat). The owner edits the
+      // username and URL from Admin → Social Links. Only inserted when missing.
+      const exists = db.prepare('SELECT COUNT(*) AS c FROM social_links WHERE platform = ?');
+      const insert = db.prepare(`
+        INSERT INTO social_links (platform, label, username, url, icon_key, description, show_qr, sort_order, is_visible)
+        VALUES (?, ?, ?, ?, ?, ?, 1, ?, 1)
+      `);
+      const defaults = [
+        {
+          platform: 'instagram',
+          label: 'Instagram',
+          username: '@username',
+          url: 'https://www.instagram.com/',
+          icon_key: 'instagram',
+          description: 'الحساب الرسمي على إنستغرام',
+          sort_order: 0,
+        },
+        {
+          platform: 'snapchat',
+          label: 'Snapchat',
+          username: '@username',
+          url: 'https://www.snapchat.com/',
+          icon_key: 'snapchat',
+          description: 'الحساب الرسمي على سناب شات',
+          sort_order: 1,
+        },
+      ];
+      for (const d of defaults) {
+        const row = await exists.get(d.platform) as { c: number } | undefined;
+        if (!row || Number(row.c) === 0) {
+          await insert.run(d.platform, d.label, d.username, d.url, d.icon_key, d.description, d.sort_order);
+        }
       }
     },
   },
 ];
 
-export function runMigrations(): void {
-  db.exec(`
+export async function runMigrations(): Promise<void> {
+  await db.exec(`
     CREATE TABLE IF NOT EXISTS schema_migrations (
       version INTEGER PRIMARY KEY,
       name TEXT NOT NULL,
@@ -424,18 +463,33 @@ export function runMigrations(): void {
 
   const getApplied = db.prepare('SELECT version FROM schema_migrations');
   const applied = new Set(
-    (getApplied.all() as Array<{ version: number }>).map((row) => row.version)
+    (await getApplied.all() as Array<{ version: number }>).map((row) => row.version)
   );
 
   for (const migration of migrations) {
-    if (!applied.has(migration.version)) {
-      runInTransaction(() => {
-        migration.up();
-        db.prepare('INSERT INTO schema_migrations (version, name) VALUES (?, ?)').run(
-          migration.version,
-          migration.name
-        );
-      });
-    }
+    if (applied.has(migration.version)) continue;
+    await runInTransaction(async (tx) => {
+      // Re-check inside the write lock: several serverless instances may cold-start at once.
+      const already = await tx.prepare('SELECT 1 AS ok FROM schema_migrations WHERE version = ?').get(migration.version);
+      if (already) return;
+      await migration.up(tx);
+      await tx.prepare('INSERT INTO schema_migrations (version, name) VALUES (?, ?)').run(
+        migration.version,
+        migration.name
+      );
+    });
   }
+}
+
+let migrationsPromise: Promise<void> | null = null;
+
+/** Runs migrations once per process (safe to call on every request). */
+export function ensureMigrations(): Promise<void> {
+  if (!migrationsPromise) {
+    migrationsPromise = runMigrations().catch((error) => {
+      migrationsPromise = null;
+      throw error;
+    });
+  }
+  return migrationsPromise;
 }

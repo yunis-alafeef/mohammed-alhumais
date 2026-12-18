@@ -65,13 +65,13 @@ export function BlogPostPage() {
   if (notFound || !post) {
     return (
       <div className="max-w-2xl mx-auto px-5 py-28 text-center space-y-5">
-        <p className="font-mono-tabular text-xs text-[#638BFF]">404</p>
+        <p className="font-mono-tabular text-xs text-[#D8B878]">404</p>
         <h1 className="font-display text-3xl font-bold text-[var(--text-primary)]">
           {t('المقال غير موجود', 'Article not found')}
         </h1>
         <Link
           to="/blog"
-          className="inline-flex items-center gap-2 text-sm font-medium text-[#638BFF] hover:text-[#F3F5FA] transition-colors"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[#D8B878] hover:text-[#F5F1E8] transition-colors"
         >
           <ArrowRight className="w-4 h-4" />
           <span>{t('العودة إلى المدونة', 'Back to Blog')}</span>
@@ -91,14 +91,14 @@ export function BlogPostPage() {
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 start-1/2 -translate-x-1/2 w-[42rem] h-[22rem] rounded-full opacity-18 blur-[130px]"
-        style={{ background: 'radial-gradient(circle, #4F6DCE 0%, #287F91 55%, transparent 80%)' }}
+        style={{ background: 'radial-gradient(circle, #C9A45C 0%, #8C6B3A 55%, transparent 80%)' }}
       />
 
       <div className="relative max-w-3xl mx-auto px-5 sm:px-8 space-y-10">
         <div className="flex items-center justify-between gap-4 pb-6 border-b border-[var(--border-subtle)]">
           <Link
             to="/blog"
-            className="inline-flex items-center gap-2 text-sm text-[var(--text-muted)] hover:text-[#F3F5FA] transition-colors"
+            className="inline-flex items-center gap-2 text-sm text-[var(--text-muted)] hover:text-[#F5F1E8] transition-colors"
           >
             <ArrowRight className="w-4 h-4" />
             <span>{t('العودة للمدونة', 'All Articles')}</span>
@@ -106,7 +106,7 @@ export function BlogPostPage() {
           <button
             type="button"
             onClick={handleShare}
-            className="btn-shape inline-flex items-center gap-2 px-4 py-2 border border-[#263249] bg-[#0D1220] text-xs font-medium text-[var(--text-primary)] hover:border-[#638BFF] transition-colors"
+            className="btn-shape inline-flex items-center gap-2 px-4 py-2 border border-[#2A251D] bg-[#0E0D0A] text-xs font-medium text-[var(--text-primary)] hover:border-[#D8B878] transition-colors"
           >
             {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Share2 className="w-3.5 h-3.5" />}
             <span>{copied ? t('تم النسخ', 'Copied') : t('مشاركة', 'Share')}</span>
@@ -117,7 +117,7 @@ export function BlogPostPage() {
           <div className="flex flex-wrap items-center gap-2.5 text-xs text-[var(--text-muted)]">
             {post.category_name_ar && (
               <>
-                <span className="text-[#638BFF] font-medium">
+                <span className="text-[#D8B878] font-medium">
                   {lang === 'ar' ? post.category_name_ar : post.category_name_en || post.category_name_ar}
                 </span>
                 <span aria-hidden="true">·</span>
@@ -146,7 +146,7 @@ export function BlogPostPage() {
         </MotionReveal>
 
         {post.cover_url && (
-          <div className="rounded-3xl overflow-hidden border border-[#263249] aspect-[16/9] bg-[#0D1220]">
+          <div className="rounded-3xl overflow-hidden border border-[#2A251D] aspect-[16/9] bg-[#0E0D0A]">
             <ImageWithFallback
               src={post.cover_url}
               alt={post.title}
@@ -158,7 +158,7 @@ export function BlogPostPage() {
 
         {looksLikeHtml ? (
           <div
-            className="text-base sm:text-[1.0625rem] leading-[2] text-[var(--text-secondary)] space-y-5 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-[var(--text-primary)] [&_h2]:pt-6 [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:text-[var(--text-primary)] [&_h3]:pt-4 [&_a]:text-[#638BFF] [&_a]:underline [&_a]:underline-offset-4 [&_ul]:list-disc [&_ul]:ps-6 [&_ol]:list-decimal [&_ol]:ps-6 [&_blockquote]:border-s-2 [&_blockquote]:border-[#4F6DCE] [&_blockquote]:ps-5 [&_blockquote]:py-1 [&_blockquote]:text-[var(--text-primary)]/90 [&_blockquote]:italic [&_code]:font-mono-tabular [&_code]:text-sm [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:bg-[#151D2D] [&_pre]:p-5 [&_pre]:rounded-2xl [&_pre]:bg-[#0D1220] [&_pre]:border [&_pre]:border-[#263249] [&_pre]:overflow-x-auto [&_hr]:border-[var(--border-subtle)]"
+            className="text-base sm:text-[1.0625rem] leading-[2] text-[var(--text-secondary)] space-y-5 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-[var(--text-primary)] [&_h2]:pt-6 [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:text-[var(--text-primary)] [&_h3]:pt-4 [&_a]:text-[#D8B878] [&_a]:underline [&_a]:underline-offset-4 [&_ul]:list-disc [&_ul]:ps-6 [&_ol]:list-decimal [&_ol]:ps-6 [&_blockquote]:border-s-2 [&_blockquote]:border-[#C9A45C] [&_blockquote]:ps-5 [&_blockquote]:py-1 [&_blockquote]:text-[var(--text-primary)]/90 [&_blockquote]:italic [&_code]:font-mono-tabular [&_code]:text-sm [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:bg-[#15130F] [&_pre]:p-5 [&_pre]:rounded-2xl [&_pre]:bg-[#0E0D0A] [&_pre]:border [&_pre]:border-[#2A251D] [&_pre]:overflow-x-auto [&_hr]:border-[var(--border-subtle)]"
             dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
           />
         ) : (
@@ -190,7 +190,7 @@ export function BlogPostPage() {
                   to={`/blog/${encodeURIComponent(r.slug)}`}
                   className="surface-card hover-glow rounded-2xl p-5 space-y-2"
                 >
-                  <p className="text-xs font-mono-tabular text-[#638BFF]">
+                  <p className="text-xs font-mono-tabular text-[#D8B878]">
                     {formatDate(r.published_at || r.created_at, lang)}
                   </p>
                   <h3 className="text-sm font-bold text-[var(--text-primary)] line-clamp-2 leading-snug">
