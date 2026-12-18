@@ -1,0 +1,6 @@
+{
+  "name": "محمد الهميس | Mohammed Al-Humaisi",
+  "description": "المنصة الشخصية الرسمية لمحمد الهميس — الهوية الرقمية، المعرض، المدونة، الفيديوهات، البطاقة الرقمية، ولوحة التحكم الإدارية المتكاملة.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
