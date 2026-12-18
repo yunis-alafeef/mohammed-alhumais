@@ -51,7 +51,45 @@ export async function apiRequest<T>(
   return json as T;
 }
 
+let uploadModePromise: Promise<'blob' | 'local'> | null = null;
+
+function getUploadMode(): Promise<'blob' | 'local'> {
+  if (!uploadModePromise) {
+    uploadModePromise = apiRequest<{ mode: 'blob' | 'local' }>('/api/admin/media/upload-config')
+      .then((r) => r.mode)
+      .catch((e) => {
+        uploadModePromise = null;
+        throw e;
+      });
+  }
+  return uploadModePromise;
+}
+
+/**
+ * Uploads a media file. On Vercel (Blob storage) the file goes straight from the browser to
+ * Vercel Blob with a short-lived token, then gets registered in the media library; locally it
+ * is posted to the server as multipart form data.
+ */
 export async function uploadMediaFile<T>(file: File, altText = ''): Promise<T> {
+  const mode = await getUploadMode();
+  if (mode === 'blob') {
+    const { token, pathname } = await apiRequest<{ token: string; pathname: string }>('/api/admin/media/blob-token', {
+      method: 'POST',
+      body: JSON.stringify({ filename: file.name, contentType: file.type, size: file.size }),
+    });
+    const { put } = await import('@vercel/blob/client');
+    const blob = await put(pathname, file, {
+      access: 'public',
+      token,
+      contentType: file.type,
+      multipart: file.size > 8 * 1024 * 1024,
+    });
+    return apiRequest<T>('/api/admin/media/register', {
+      method: 'POST',
+      body: JSON.stringify({ url: blob.url, original_name: file.name, alt_text: altText.trim() }),
+    });
+  }
+
   const form = new FormData();
   form.append('file', file);
   if (altText.trim()) form.append('alt_text', altText.trim());

@@ -44,7 +44,7 @@ export function BlogPage() {
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-28 end-1/4 w-[36rem] h-[24rem] rounded-full opacity-20 blur-[120px]"
-        style={{ background: 'radial-gradient(circle, #C9A45C 0%, #8C6B3A 55%, transparent 80%)' }}
+        style={{ background: 'radial-gradient(circle, #4F6DCE 0%, #287F91 55%, transparent 80%)' }}
       />
 
       <div className="relative max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 space-y-12">
@@ -73,13 +73,13 @@ export function BlogPage() {
             </div>
 
             {categories.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl border border-[var(--border-subtle)] bg-[#0E0D0A] dark:bg-[#0E0D0A]">
+              <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl border border-[var(--border-subtle)] bg-[#0D1220] dark:bg-[#0D1220]">
                 <button
                   type="button"
                   onClick={() => setActiveCat('all')}
                   className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                     activeCat === 'all'
-                      ? 'bg-[#C9A45C] text-[#14110B]'
+                      ? 'bg-[#4F6DCE] text-[#F3F5FA]'
                       : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                   }`}
                 >
@@ -92,7 +92,7 @@ export function BlogPage() {
                     onClick={() => setActiveCat(c.id)}
                     className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                       activeCat === c.id
-                        ? 'bg-[#C9A45C] text-[#14110B]'
+                        ? 'bg-[#4F6DCE] text-[#F3F5FA]'
                         : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                     }`}
                   >
@@ -123,7 +123,7 @@ export function BlogPage() {
                 onClick={() => setActiveTag(activeTag === tg.slug ? '' : tg.slug)}
                 className={`transition-colors ${
                   activeTag === tg.slug
-                    ? 'text-[#D8B878] font-semibold underline underline-offset-4'
+                    ? 'text-[#638BFF] font-semibold underline underline-offset-4'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
@@ -157,10 +157,10 @@ export function BlogPage() {
               <MotionReveal>
                 <Link
                   to={`/blog/${encodeURIComponent(featuredPost.slug)}`}
-                  className="group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center rounded-3xl border border-[#2A251D] bg-[#0E0D0A] dark:bg-[#0E0D0A] overflow-hidden hover:border-[#D8B878]/60 transition-all duration-300"
+                  className="group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center rounded-3xl border border-[#263249] bg-[#0D1220] dark:bg-[#0D1220] overflow-hidden hover:border-[#638BFF]/60 transition-all duration-300"
                 >
                   {featuredPost.cover_url ? (
-                    <div className="lg:col-span-6 aspect-[16/10] lg:aspect-[4/3] overflow-hidden bg-[#12100D]">
+                    <div className="lg:col-span-6 aspect-[16/10] lg:aspect-[4/3] overflow-hidden bg-[#111827]">
                       <ImageWithFallback
                         src={featuredPost.cover_url}
                         alt={featuredPost.title}
@@ -172,7 +172,7 @@ export function BlogPage() {
                   ) : null}
                   <div className={`${featuredPost.cover_url ? 'lg:col-span-6' : 'lg:col-span-12'} p-7 sm:p-10 space-y-5`}>
                     <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-muted)]">
-                      <span className="font-mono-tabular text-[#D8B878] font-medium">
+                      <span className="font-mono-tabular text-[#638BFF] font-medium">
                         {t('مقال مميز', 'FEATURED')}
                       </span>
                       {featuredPost.category_name_ar && (
@@ -194,7 +194,7 @@ export function BlogPage() {
                         {featuredPost.reading_time_min} {t('دقائق قراءة', 'min read')}
                       </span>
                     </div>
-                    <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold leading-snug text-[var(--text-primary)] group-hover:text-[#D8B878] transition-colors">
+                    <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold leading-snug text-[var(--text-primary)] group-hover:text-[#638BFF] transition-colors">
                       {featuredPost.title}
                     </h2>
                     {featuredPost.excerpt && (
@@ -202,7 +202,7 @@ export function BlogPage() {
                         {featuredPost.excerpt}
                       </p>
                     )}
-                    <div className="pt-2 inline-flex items-center gap-2 text-sm font-medium text-[#D8B878]">
+                    <div className="pt-2 inline-flex items-center gap-2 text-sm font-medium text-[#638BFF]">
                       <span>{t('قراءة المقال', 'Read Article')}</span>
                       <ArrowUpLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" />
                     </div>
@@ -218,10 +218,10 @@ export function BlogPage() {
                   <MotionReveal key={post.id} delay={Math.min(index * 0.04, 0.2)}>
                     <Link
                       to={`/blog/${encodeURIComponent(post.slug)}`}
-                      className="group py-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center hover:bg-[#0E0D0A]/60 transition-colors px-2 -mx-2 rounded-2xl"
+                      className="group py-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center hover:bg-[#0D1220]/60 transition-colors px-2 -mx-2 rounded-2xl"
                     >
                       <div className="md:col-span-2 flex md:flex-col items-center md:items-start gap-3 md:gap-1">
-                        <span className="font-mono-tabular text-sm font-medium text-[#D8B878]">
+                        <span className="font-mono-tabular text-sm font-medium text-[#638BFF]">
                           {String(index + 2).padStart(2, '0')}
                         </span>
                         <span className="font-mono-tabular text-xs text-[var(--text-muted)]">
@@ -233,7 +233,7 @@ export function BlogPage() {
                         <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
                           {post.category_name_ar && (
                             <>
-                              <span className="text-[#8C6B3A] dark:text-[#B8955A]">
+                              <span className="text-[#287F91] dark:text-[#65B3C4]">
                                 {lang === 'ar'
                                   ? post.category_name_ar
                                   : post.category_name_en || post.category_name_ar}
@@ -245,7 +245,7 @@ export function BlogPage() {
                             {post.reading_time_min} {t('دقائق قراءة', 'min read')}
                           </span>
                         </div>
-                        <h3 className="font-display text-xl sm:text-2xl font-bold text-[var(--text-primary)] group-hover:text-[#D8B878] transition-colors">
+                        <h3 className="font-display text-xl sm:text-2xl font-bold text-[var(--text-primary)] group-hover:text-[#638BFF] transition-colors">
                           {post.title}
                         </h3>
                         {post.excerpt && (
@@ -256,7 +256,7 @@ export function BlogPage() {
                       </div>
 
                       {post.cover_url ? (
-                        <div className="md:col-span-3 aspect-[16/10] rounded-xl overflow-hidden border border-[#2A251D] bg-[#12100D]">
+                        <div className="md:col-span-3 aspect-[16/10] rounded-xl overflow-hidden border border-[#263249] bg-[#111827]">
                           <ImageWithFallback
                             src={post.cover_url}
                             alt={post.title}
@@ -265,7 +265,7 @@ export function BlogPage() {
                           />
                         </div>
                       ) : (
-                        <div className="hidden md:flex md:col-span-1 justify-end text-[var(--text-muted)] group-hover:text-[#D8B878] transition-colors">
+                        <div className="hidden md:flex md:col-span-1 justify-end text-[var(--text-muted)] group-hover:text-[#638BFF] transition-colors">
                           <ArrowUpLeft className="w-5 h-5" />
                         </div>
                       )}

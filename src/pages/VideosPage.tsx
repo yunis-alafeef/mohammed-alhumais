@@ -47,7 +47,7 @@ export function VideosPage() {
               type="button"
               onClick={() => setActiveCat('all')}
               className={`px-4 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
-                activeCat === 'all' ? 'bg-[#C9A45C] text-[#14110B]' : 'text-[#A69C8A] hover:text-[#F5F1E8] hover:bg-[#15130F]'
+                activeCat === 'all' ? 'bg-[#4F6DCE] text-[#F3F5FA]' : 'text-[#9AA6BB] hover:text-[#F3F5FA] hover:bg-[#151D2D]'
               }`}
             >
               {t('الكل', 'All')}
@@ -58,7 +58,7 @@ export function VideosPage() {
                 type="button"
                 onClick={() => setActiveCat(c.id)}
                 className={`px-4 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
-                  activeCat === c.id ? 'bg-[#C9A45C] text-[#14110B]' : 'text-[#A69C8A] hover:text-[#F5F1E8] hover:bg-[#15130F]'
+                  activeCat === c.id ? 'bg-[#4F6DCE] text-[#F3F5FA]' : 'text-[#9AA6BB] hover:text-[#F3F5FA] hover:bg-[#151D2D]'
                 }`}
               >
                 {lang === 'ar' ? c.name_ar : c.name_en || c.name_ar}
@@ -66,14 +66,14 @@ export function VideosPage() {
             ))}
           </div>
 
-          <div className="flex items-center gap-1 p-1 rounded-xl border border-[#2A251D] bg-[#0E0D0A]">
+          <div className="flex items-center gap-1 p-1 rounded-xl border border-[#263249] bg-[#0D1220]">
             {(['all', '16:9', '9:16'] as const).map((ratio) => (
               <button
                 key={ratio}
                 type="button"
                 onClick={() => setActiveRatio(ratio)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap font-mono-tabular ${
-                  activeRatio === ratio ? 'bg-[#15130F] text-[#F5F1E8]' : 'text-[#A69C8A] hover:text-[#F5F1E8]'
+                  activeRatio === ratio ? 'bg-[#151D2D] text-[#F3F5FA]' : 'text-[#9AA6BB] hover:text-[#F3F5FA]'
                 }`}
               >
                 {ratio === 'all' ? t('الكل', 'All') : ratio}
@@ -102,7 +102,7 @@ export function VideosPage() {
               key={v.id}
               type="button"
               onClick={() => setActiveVideo(v)}
-              className="group relative rounded-2xl overflow-hidden border border-[#2A251D] bg-[#0E0D0A] text-start hover-glow transition-all"
+              className="group relative rounded-2xl overflow-hidden border border-[#263249] bg-[#0D1220] text-start hover-glow transition-all"
             >
               <div className={`relative w-full overflow-hidden ${v.aspect_ratio === '9:16' ? 'aspect-[9/16]' : 'aspect-video'}`}>
                 <ImageWithFallback
@@ -111,15 +111,15 @@ export function VideosPage() {
                   fallbackLabel={v.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#090806] via-[#090806]/35 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#080B12] via-[#080B12]/35 to-transparent" />
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="w-14 h-14 rounded-full border border-white/25 bg-[#090806]/65 backdrop-blur-md text-[#F5F1E8] group-hover:text-[#14110B] flex items-center justify-center group-hover:bg-[#C9A45C] group-hover:border-[#D8B878] group-hover:scale-105 transition-all">
+                  <span className="w-14 h-14 rounded-full border border-white/25 bg-[#080B12]/65 backdrop-blur-md text-[#F3F5FA] flex items-center justify-center group-hover:bg-[#4F6DCE] group-hover:border-[#638BFF] group-hover:scale-105 transition-all">
                     <Play className="w-5 h-5 ms-0.5 fill-current" />
                   </span>
                 </div>
                 <div className="absolute bottom-0 inset-x-0 p-5 space-y-1">
-                  <h3 className="font-display text-base font-semibold text-[#F5F1E8] line-clamp-2">{v.title}</h3>
-                  <p className="text-xs text-[#A69C8A] flex flex-wrap items-center gap-2">
+                  <h3 className="font-display text-base font-semibold text-[#F3F5FA] line-clamp-2">{v.title}</h3>
+                  <p className="text-xs text-[#9AA6BB] flex flex-wrap items-center gap-2">
                     <span>{v.platform}</span>
                     <span aria-hidden="true">·</span>
                     <span className="font-mono-tabular">{v.aspect_ratio}</span>

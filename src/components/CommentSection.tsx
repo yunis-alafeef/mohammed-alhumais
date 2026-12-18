@@ -105,19 +105,19 @@ export function CommentSection({
   };
 
   return (
-    <section className="space-y-6 pt-8 border-t border-[#2A251D]">
+    <section className="space-y-6 pt-8 border-t border-[#263249]">
       <div className="flex items-center gap-2.5">
-        <MessageSquare className="w-5 h-5 text-[#D8B878]" />
-        <h3 className="font-display text-lg font-bold text-[#F5F1E8]">
+        <MessageSquare className="w-5 h-5 text-[#638BFF]" />
+        <h3 className="font-display text-lg font-bold text-[#F3F5FA]">
           {t('التعليقات', 'Comments')}
-          <span className="font-mono-tabular text-sm font-normal text-[#A69C8A] ms-2">
+          <span className="font-mono-tabular text-sm font-normal text-[#9AA6BB] ms-2">
             ({comments.length})
           </span>
         </h3>
       </div>
 
       {/* Add Comment Form */}
-      <form onSubmit={handleSubmit} className="rounded-2xl border border-[#2A251D] bg-[#12100D] p-5 sm:p-6 space-y-4">
+      <form onSubmit={handleSubmit} className="rounded-2xl border border-[#263249] bg-[#111827] p-5 sm:p-6 space-y-4">
         <input
           type="text"
           tabIndex={-1}
@@ -129,7 +129,7 @@ export function CommentSection({
         />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-[#CFC5B3] mb-1.5">
+            <label className="block text-xs font-medium text-[#B9C4D6] mb-1.5">
               {t('الاسم', 'Name')} *
             </label>
             <input
@@ -143,7 +143,7 @@ export function CommentSection({
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#CFC5B3] mb-1.5">
+            <label className="block text-xs font-medium text-[#B9C4D6] mb-1.5">
               {t('البريد الإلكتروني (اختياري)', 'Email (optional)')}
             </label>
             <input
@@ -157,7 +157,7 @@ export function CommentSection({
           </div>
         </div>
         <div>
-          <label className="block text-xs font-medium text-[#CFC5B3] mb-1.5">
+          <label className="block text-xs font-medium text-[#B9C4D6] mb-1.5">
             {t('التعليق', 'Comment')} *
           </label>
           <textarea
@@ -171,7 +171,7 @@ export function CommentSection({
           />
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs text-[#A69C8A]">
+          <span className="text-xs text-[#9AA6BB]">
             {site?.settings.require_comment_moderation
               ? t('تظهر التعليقات بعد مراجعتها واعتمادها.', 'Comments appear after moderation.')
               : t('يتم نشر التعليقات مباشرة.', 'Comments are published immediately.')}
@@ -179,7 +179,7 @@ export function CommentSection({
           <button
             type="submit"
             disabled={submitting}
-            className="btn-shape inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#14110B] btn-gold disabled:opacity-60 transition-colors"
+            className="btn-shape inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#F3F5FA] bg-[#4F6DCE] hover:bg-[#638BFF] disabled:opacity-60 transition-colors"
           >
             <Send className="w-4 h-4" />
             <span>{submitting ? t('جاري الإرسال...', 'Sending...') : t('إرسال التعليق', 'Post Comment')}</span>
@@ -199,50 +199,50 @@ export function CommentSection({
           <div className="h-20 skeleton-pulse rounded-xl" />
         </div>
       ) : comments.length === 0 ? (
-        <p className="text-sm text-[#A69C8A] py-2">
+        <p className="text-sm text-[#9AA6BB] py-2">
           {t('لا توجد تعليقات معتمدة حتى الآن. كن أول من يشارك.', 'No approved comments yet.')}
         </p>
       ) : (
-        <div className="divide-y divide-[#2A251D] border-y border-[#2A251D]">
+        <div className="divide-y divide-[#263249] border-y border-[#263249]">
           {comments.map((c) => (
             <div key={c.id} className="py-5 space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-sm">
-                  <span className="font-semibold text-[#F5F1E8]">{c.author_name}</span>
-                  <span aria-hidden="true" className="text-[#A69C8A]">·</span>
-                  <span className="text-xs font-mono-tabular text-[#A69C8A]">
+                  <span className="font-semibold text-[#F3F5FA]">{c.author_name}</span>
+                  <span aria-hidden="true" className="text-[#9AA6BB]">·</span>
+                  <span className="text-xs font-mono-tabular text-[#9AA6BB]">
                     {formatDate(c.created_at, lang)}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setReplyingTo(replyingTo === c.id ? null : c.id)}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#D8B878] hover:text-[#F5F1E8] transition-colors"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#638BFF] hover:text-[#F3F5FA] transition-colors"
                 >
                   <Reply className="w-3.5 h-3.5" />
                   <span>{t('رد', 'Reply')}</span>
                 </button>
               </div>
-              <p className="text-sm leading-relaxed text-[#CFC5B3] whitespace-pre-wrap">{c.body}</p>
+              <p className="text-sm leading-relaxed text-[#B9C4D6] whitespace-pre-wrap">{c.body}</p>
 
               {/* Nested Replies */}
               {c.replies.length > 0 && (
-                <div className="mt-3 pt-3 border-t border-[#2A251D]/70 space-y-3 ps-4 border-s-2 border-s-[#C9A45C]/45">
+                <div className="mt-3 pt-3 border-t border-[#263249]/70 space-y-3 ps-4 border-s-2 border-s-[#4F6DCE]/45">
                   {c.replies.map((r) => (
                     <div key={r.id} className="space-y-1">
                       <div className="flex items-center gap-2 text-xs">
-                        <span className="font-semibold text-[#F5F1E8]">{r.author_name}</span>
+                        <span className="font-semibold text-[#F3F5FA]">{r.author_name}</span>
                         {r.is_admin && (
-                          <span className="text-[#D8B878] font-medium">
+                          <span className="text-[#638BFF] font-medium">
                             {t('صاحب الموقع', 'Owner')}
                           </span>
                         )}
-                        <span aria-hidden="true" className="text-[#A69C8A]">·</span>
-                        <span className="font-mono-tabular text-[#A69C8A]">
+                        <span aria-hidden="true" className="text-[#9AA6BB]">·</span>
+                        <span className="font-mono-tabular text-[#9AA6BB]">
                           {formatDate(r.created_at, lang)}
                         </span>
                       </div>
-                      <p className="text-sm text-[#CFC5B3] whitespace-pre-wrap">{r.body}</p>
+                      <p className="text-sm text-[#B9C4D6] whitespace-pre-wrap">{r.body}</p>
                     </div>
                   ))}
                 </div>
@@ -251,7 +251,7 @@ export function CommentSection({
               {replyingTo === c.id && (
                 <form
                   onSubmit={(e) => handleReplySubmit(e, c.id)}
-                  className="pt-3 border-t border-[#2A251D]/70 space-y-3"
+                  className="pt-3 border-t border-[#263249]/70 space-y-3"
                 >
                   <input
                     type="text"
@@ -272,14 +272,14 @@ export function CommentSection({
                   <div className="flex items-center gap-3">
                     <button
                       type="submit"
-                      className="btn-shape px-4 py-1.5 text-xs font-semibold text-[#14110B] btn-gold transition-colors"
+                      className="btn-shape px-4 py-1.5 text-xs font-semibold text-[#F3F5FA] bg-[#4F6DCE] hover:bg-[#638BFF] transition-colors"
                     >
                       {t('إرسال الرد', 'Send Reply')}
                     </button>
                     <button
                       type="button"
                       onClick={() => setReplyingTo(null)}
-                      className="px-3 py-1.5 text-xs text-[#A69C8A] hover:text-[#F5F1E8] transition-colors"
+                      className="px-3 py-1.5 text-xs text-[#9AA6BB] hover:text-[#F3F5FA] transition-colors"
                     >
                       {t('إلغاء', 'Cancel')}
                     </button>

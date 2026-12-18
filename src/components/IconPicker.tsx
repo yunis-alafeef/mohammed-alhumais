@@ -9,36 +9,39 @@ import {
   Film,
   Globe,
   Heart,
+  Instagram,
   Link2,
   Linkedin,
   Mail,
+  MessageCircle,
   Mountain,
   Music,
   Palette,
   PenTool,
   Phone,
   Plane,
+  Send,
   Share2,
   Star,
+  Twitter,
   Video,
   Youtube,
   Facebook,
   Github,
 } from 'lucide-react';
-import { BrandGlyph } from './BrandIcons';
 
 export const SOCIAL_PLATFORM_PRESETS = [
   { key: 'instagram', name: 'Instagram', icon: 'instagram', color: '#E1306C' },
   { key: 'facebook', name: 'Facebook', icon: 'facebook', color: '#1877F2' },
-  { key: 'snapchat', name: 'Snapchat', icon: 'snapchat', color: '#FFFC00' },
-  { key: 'tiktok', name: 'TikTok', icon: 'tiktok', color: '#25F4EE' },
+  { key: 'snapchat', name: 'Snapchat', icon: 'camera', color: '#FFFC00' },
+  { key: 'tiktok', name: 'TikTok', icon: 'video', color: '#287F91' },
   { key: 'youtube', name: 'YouTube', icon: 'youtube', color: '#FF0000' },
-  { key: 'x', name: 'X', icon: 'x', color: '#E7E7E7' },
+  { key: 'x', name: 'X', icon: 'x', color: '#638BFF' },
   { key: 'telegram', name: 'Telegram', icon: 'telegram', color: '#26A5E4' },
   { key: 'whatsapp', name: 'WhatsApp', icon: 'whatsapp', color: '#25D366' },
   { key: 'linkedin', name: 'LinkedIn', icon: 'linkedin', color: '#0A66C2' },
-  { key: 'github', name: 'GitHub', icon: 'github', color: '#A69C8A' },
-  { key: 'custom', name: 'منصة مخصصة', icon: 'globe', color: '#C9A45C' },
+  { key: 'github', name: 'GitHub', icon: 'github', color: '#9AA6BB' },
+  { key: 'custom', name: 'منصة مخصصة', icon: 'globe', color: '#4F6DCE' },
 ];
 
 export const INTEREST_ICON_KEYS = [
@@ -50,28 +53,26 @@ export const INTEREST_ICON_KEYS = [
 export function renderPlatformIcon(key: string, className = 'w-5 h-5') {
   switch (key.toLowerCase()) {
     case 'instagram':
-      return <BrandGlyph name="instagram" className={className} />;
-    case 'snapchat':
-      return <BrandGlyph name="snapchat" className={className} />;
+      return <Instagram className={className} />;
     case 'facebook':
       return <Facebook className={className} />;
     case 'youtube':
       return <Youtube className={className} />;
     case 'x':
     case 'twitter':
-      return <BrandGlyph name="x" className={className} />;
+      return <Twitter className={className} />;
     case 'telegram':
-      return <BrandGlyph name="telegram" className={className} />;
+      return <Send className={className} />;
     case 'whatsapp':
-      return <BrandGlyph name="whatsapp" className={className} />;
+      return <MessageCircle className={className} />;
     case 'linkedin':
       return <Linkedin className={className} />;
     case 'github':
       return <Github className={className} />;
     case 'tiktok':
-      return <BrandGlyph name="tiktok" className={className} />;
     case 'video':
       return <Video className={className} />;
+    case 'snapchat':
     case 'camera':
       return <Camera className={className} />;
     case 'mail':

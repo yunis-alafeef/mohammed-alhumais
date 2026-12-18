@@ -273,8 +273,8 @@ function VideosEditor({ onSaved }: { onSaved: () => void }) {
           </div>
           <textarea rows={3} placeholder={t('وصف اختياري', 'Description')} value={editing.description || ''} onChange={(e) => setEditing({ ...editing, description: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-sm" />
           <div className="flex items-center gap-6 text-xs">
-            <label className="flex items-center gap-2"><input type="checkbox" checked={Boolean(editing.is_featured)} onChange={(e) => setEditing({ ...editing, is_featured: e.target.checked })} className="accent-[#C9A45C]" /><span>{t('تثبيت في الرئيسية', 'Pin to Home')}</span></label>
-            <label className="flex items-center gap-2"><input type="checkbox" checked={editing.is_visible ?? true} onChange={(e) => setEditing({ ...editing, is_visible: e.target.checked })} className="accent-[#C9A45C]" /><span>{t('ظاهر للزوار', 'Visible')}</span></label>
+            <label className="flex items-center gap-2"><input type="checkbox" checked={Boolean(editing.is_featured)} onChange={(e) => setEditing({ ...editing, is_featured: e.target.checked })} className="accent-[#4F6DCE]" /><span>{t('تثبيت في الرئيسية', 'Pin to Home')}</span></label>
+            <label className="flex items-center gap-2"><input type="checkbox" checked={editing.is_visible ?? true} onChange={(e) => setEditing({ ...editing, is_visible: e.target.checked })} className="accent-[#4F6DCE]" /><span>{t('ظاهر للزوار', 'Visible')}</span></label>
           </div>
           <div className="flex items-center gap-3">
             <button type="submit" className="btn-shape px-5 py-2 text-xs font-semibold text-white" style={{ backgroundColor: 'var(--brand-primary)' }}>{t('حفظ الفيديو', 'Save Video')}</button>
@@ -502,7 +502,7 @@ function InterestsEditor({ onSaved }: { onSaved: () => void }) {
         {items.map((item) => (
           <div key={item.id} className="surface-card rounded-2xl p-4 flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-[#C9A45C]/15 border border-[#2A251D] text-[#D8B878] flex items-center justify-center shrink-0">{renderInterestIcon(item.icon_key, 'w-4 h-4')}</div>
+              <div className="w-9 h-9 rounded-lg bg-[#4F6DCE]/15 border border-[#263249] text-[#638BFF] flex items-center justify-center shrink-0">{renderInterestIcon(item.icon_key, 'w-4 h-4')}</div>
               <div>
                 <p className="font-semibold text-sm">{item.title}</p>
                 {item.description && <p className="text-xs text-[var(--text-muted)]">{item.description}</p>}
