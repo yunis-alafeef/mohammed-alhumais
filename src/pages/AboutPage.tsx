@@ -3,6 +3,7 @@ import { ArrowUpLeft, Globe, Mail, MapPin, Phone, User } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { getSafeHref } from '../lib/media';
 import { renderInterestIcon } from '../components/IconPicker';
+import { LuxPortrait } from '../components/LuxMedia';
 import { EmptyState, MotionReveal, SectionHeader } from '../components/ui/Primitives';
 
 export function AboutPage() {
@@ -34,7 +35,7 @@ export function AboutPage() {
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 start-1/4 w-[38rem] h-[26rem] rounded-full opacity-25 blur-[120px]"
-          style={{ background: 'radial-gradient(circle, #4F6DCE 0%, #287F91 50%, transparent 80%)' }}
+          style={{ background: 'radial-gradient(circle, #C9A45C 0%, #8C6B3A 50%, transparent 80%)' }}
         />
         <div className="relative max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
           <MotionReveal>
@@ -60,42 +61,13 @@ export function AboutPage() {
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
                 {/* Portrait Column */}
                 <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-6">
-                  <div className="relative rounded-3xl overflow-hidden bg-[#0D1220] border border-[#263249]/80">
-                    {profile.avatar_url && profile.visibility.showAvatar ? (
-                      <div className="relative aspect-[4/5]">
-                        <img
-                          src={profile.avatar_url}
-                          alt={namePrimary}
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover object-top"
-                        />
-                        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0D1220] via-[#0D1220]/45 to-transparent" />
-                        <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 space-y-1">
-                          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#F3F5FA]">
-                            {namePrimary}
-                          </h2>
-                          {nameSecondary && (
-                            <p className="text-sm font-medium text-[#9AA6BB] tracking-wide" dir="ltr">
-                              {nameSecondary}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="p-10 aspect-[4/5] flex flex-col items-center justify-center text-center gap-4 bg-gradient-to-b from-[#111827] to-[#080B12]">
-                        <div className="w-20 h-20 rounded-2xl border border-[#263249] bg-[#151D2D] flex items-center justify-center text-[#638BFF]">
-                          <User className="w-9 h-9 opacity-75" />
-                        </div>
-                        <div className="space-y-1">
-                          <h2 className="font-display text-2xl font-bold text-[#F3F5FA]">{namePrimary}</h2>
-                          {nameSecondary && (
-                            <p className="text-sm text-[#9AA6BB]" dir="ltr">
-                              {nameSecondary}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    )}
+                  <div className="pt-4 pb-10">
+                    <LuxPortrait
+                      size="md"
+                      src={profile.visibility.showAvatar ? profile.avatar_url : null}
+                      name={namePrimary}
+                      caption={nameSecondary || undefined}
+                    />
                   </div>
 
                   {/* Direct Metadata Ledger */}
@@ -104,7 +76,7 @@ export function AboutPage() {
                       {specialty && (
                         <div className="py-3.5 flex items-center justify-between gap-4">
                           <span className="text-[var(--text-muted)]">{t('التخصص', 'Discipline')}</span>
-                          <span className="font-medium text-[#638BFF] text-end">{specialty}</span>
+                          <span className="font-medium text-[#D8B878] text-end">{specialty}</span>
                         </div>
                       )}
                       {location && (
@@ -119,13 +91,13 @@ export function AboutPage() {
                       {profile.email && (
                         <a
                           href={`mailto:${profile.email}`}
-                          className="py-3.5 flex items-center justify-between gap-4 group hover:text-[#638BFF] transition-colors"
+                          className="py-3.5 flex items-center justify-between gap-4 group hover:text-[#D8B878] transition-colors"
                         >
                           <span className="text-[var(--text-muted)] inline-flex items-center gap-2">
                             <Mail className="w-4 h-4 opacity-70" />
                             <span>{t('البريد', 'Email')}</span>
                           </span>
-                          <span dir="ltr" className="truncate text-[var(--text-primary)] group-hover:text-[#638BFF] transition-colors">
+                          <span dir="ltr" className="truncate text-[var(--text-primary)] group-hover:text-[#D8B878] transition-colors">
                             {profile.email}
                           </span>
                         </a>
@@ -133,13 +105,13 @@ export function AboutPage() {
                       {profile.phone && (
                         <a
                           href={`tel:${profile.phone}`}
-                          className="py-3.5 flex items-center justify-between gap-4 group hover:text-[#638BFF] transition-colors"
+                          className="py-3.5 flex items-center justify-between gap-4 group hover:text-[#D8B878] transition-colors"
                         >
                           <span className="text-[var(--text-muted)] inline-flex items-center gap-2">
                             <Phone className="w-4 h-4 opacity-70" />
                             <span>{t('الهاتف', 'Phone')}</span>
                           </span>
-                          <span dir="ltr" className="font-mono-tabular text-[var(--text-primary)] group-hover:text-[#638BFF] transition-colors">
+                          <span dir="ltr" className="font-mono-tabular text-[var(--text-primary)] group-hover:text-[#D8B878] transition-colors">
                             {profile.phone}
                           </span>
                         </a>
@@ -149,13 +121,13 @@ export function AboutPage() {
                           href={getSafeHref(profile.website_url)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="py-3.5 flex items-center justify-between gap-4 group hover:text-[#638BFF] transition-colors"
+                          className="py-3.5 flex items-center justify-between gap-4 group hover:text-[#D8B878] transition-colors"
                         >
                           <span className="text-[var(--text-muted)] inline-flex items-center gap-2">
                             <Globe className="w-4 h-4 opacity-70" />
                             <span>{t('الموقع الإلكتروني', 'Website')}</span>
                           </span>
-                          <span dir="ltr" className="truncate text-[var(--text-primary)] group-hover:text-[#638BFF] transition-colors">
+                          <span dir="ltr" className="truncate text-[var(--text-primary)] group-hover:text-[#D8B878] transition-colors">
                             {profile.website_url.replace(/^https?:\/\//, '')}
                           </span>
                         </a>
@@ -167,19 +139,28 @@ export function AboutPage() {
                 {/* Narrative Column */}
                 <div className="lg:col-span-7 space-y-12">
                   {profile.cover_url && profile.visibility.showCover && (
-                    <div className="rounded-3xl overflow-hidden border border-[#263249] aspect-[21/9] bg-[#0D1220]">
+                    <div className="relative gold-ring rounded-[2rem] overflow-hidden aspect-[16/9] sm:aspect-[21/9] bg-[#0E0D0A] shadow-[0_40px_80px_-40px_rgba(0,0,0,0.9)]">
                       <img
                         src={profile.cover_url}
                         alt={namePrimary}
                         referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover"
+                        className="absolute inset-0 w-full h-full object-cover cover-grade"
                       />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#090806]/85 via-[#090806]/15 to-transparent" />
+                      <div className="absolute inset-0 lux-vignette opacity-70" />
+                      <div className="absolute bottom-0 inset-x-0 p-6 sm:p-8 flex items-end justify-between gap-4">
+                        <div>
+                          <p className="font-serif-latin italic text-sm tracking-[0.2em] text-[#D8B878]">{nameSecondary}</p>
+                          <p className="font-display text-xl sm:text-2xl font-bold text-[#F5F1E8]">{namePrimary}</p>
+                        </div>
+                        <span className="hidden sm:block w-24 gold-hairline" />
+                      </div>
                     </div>
                   )}
 
                   {bio && (
                     <div className="space-y-4">
-                      <p className="font-mono-tabular text-xs tracking-wider text-[#638BFF]">
+                      <p className="font-mono-tabular text-xs tracking-wider text-[#D8B878]">
                         {t('السيرة الذاتية', 'BIOGRAPHY')}
                       </p>
                       <p className="text-lg sm:text-xl leading-[1.95] text-[var(--text-primary)]/92 font-light whitespace-pre-wrap">
@@ -190,7 +171,7 @@ export function AboutPage() {
 
                   {profile.skills.length > 0 && (
                     <div className="pt-8 border-t border-[var(--border-subtle)] space-y-5">
-                      <p className="font-mono-tabular text-xs tracking-wider text-[#638BFF]">
+                      <p className="font-mono-tabular text-xs tracking-wider text-[#D8B878]">
                         {t('المهارات والخبرات', 'CAPABILITIES & SKILLS')}
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-0 divide-y divide-[var(--border-subtle)] sm:divide-y-0">
@@ -199,7 +180,7 @@ export function AboutPage() {
                             key={`${skill}-${idx}`}
                             className="py-3.5 sm:border-b sm:border-[var(--border-subtle)] flex items-baseline gap-4"
                           >
-                            <span className="font-mono-tabular text-xs text-[#638BFF]/80">
+                            <span className="font-mono-tabular text-xs text-[#D8B878]/80">
                               {String(idx + 1).padStart(2, '0')}
                             </span>
                             <span className="text-base font-medium text-[var(--text-primary)]">{skill}</span>
@@ -211,7 +192,7 @@ export function AboutPage() {
 
                   {profile.extra_info.length > 0 && (
                     <div className="pt-8 border-t border-[var(--border-subtle)] space-y-5">
-                      <p className="font-mono-tabular text-xs tracking-wider text-[#638BFF]">
+                      <p className="font-mono-tabular text-xs tracking-wider text-[#D8B878]">
                         {t('معلومات إضافية', 'ADDITIONAL DETAILS')}
                       </p>
                       <div className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
@@ -233,14 +214,14 @@ export function AboutPage() {
                   <div className="pt-4 flex flex-wrap items-center gap-4">
                     <Link
                       to="/contact"
-                      className="btn-shape inline-flex items-center gap-2.5 px-7 py-3.5 text-sm font-semibold text-[#F3F5FA] bg-[#4F6DCE] hover:bg-[#638BFF] transition-colors shadow-[0_14px_34px_-12px_rgba(79,109,206,0.55)]"
+                      className="btn-shape inline-flex items-center gap-2.5 px-7 py-3.5 text-sm font-semibold text-[#14110B] btn-gold transition-colors shadow-[0_14px_34px_-12px_rgba(201, 164, 92,0.55)]"
                     >
                       <Mail className="w-4 h-4" />
                       <span>{t('تواصل معي', 'Start a Conversation')}</span>
                     </Link>
                     <Link
                       to="/card"
-                      className="btn-shape inline-flex items-center gap-2 px-6 py-3.5 text-sm font-medium border border-[#263249] text-[var(--text-primary)] hover:border-[#638BFF] transition-colors"
+                      className="btn-shape inline-flex items-center gap-2 px-6 py-3.5 text-sm font-medium border border-[#2A251D] text-[var(--text-primary)] hover:border-[#D8B878] transition-colors"
                     >
                       <span>{t('البطاقة الرقمية', 'Digital Card')}</span>
                       <ArrowUpLeft className="w-4 h-4" />
@@ -255,7 +236,7 @@ export function AboutPage() {
 
       {/* Interests Open Editorial Band */}
       {interests.length > 0 && (
-        <section className="py-20 bg-[#0D1220] dark:bg-[#0D1220] border-t border-[var(--border-subtle)]">
+        <section className="py-20 bg-[#0E0D0A] dark:bg-[#0E0D0A] border-t border-[var(--border-subtle)]">
           <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
             <MotionReveal>
               <SectionHeader
@@ -269,7 +250,7 @@ export function AboutPage() {
                     key={item.id}
                     className="group pb-8 border-b border-[var(--border-subtle)] flex items-start gap-4"
                   >
-                    <div className="w-11 h-11 rounded-xl border border-[#263249] bg-[#151D2D] text-[#638BFF] flex items-center justify-center shrink-0 group-hover:border-[#638BFF]/60 transition-colors">
+                    <div className="w-11 h-11 rounded-xl border border-[#2A251D] bg-[#15130F] text-[#D8B878] flex items-center justify-center shrink-0 group-hover:border-[#D8B878]/60 transition-colors">
                       {renderInterestIcon(item.icon_key)}
                     </div>
                     <div className="space-y-1.5">

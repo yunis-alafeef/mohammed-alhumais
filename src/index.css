@@ -3,42 +3,42 @@
 
 :root {
   /* Brand Tokens — Cinematic Dark Navy & Deep Teal */
-  --brand-primary: #4F6DCE;
-  --brand-luminous: #638BFF;
-  --brand-secondary: #287F91;
-  --brand-accent: #638BFF;
+  --brand-primary: #C9A45C;
+  --brand-luminous: #D8B878;
+  --brand-secondary: #8C6B3A;
+  --brand-accent: #D8B878;
   --font-display: "Alexandria", "IBM Plex Sans Arabic", system-ui, sans-serif;
   --font-body: "IBM Plex Sans Arabic", "Alexandria", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --btn-radius: 0.75rem;
 
   /* Light Mode (only when explicitly toggled by user) */
-  --bg-canvas: #EEF1F6;
-  --bg-secondary: #E6EAF2;
-  --bg-section: #F5F7FB;
+  --bg-canvas: #F5F0E6;
+  --bg-secondary: #EDE6D8;
+  --bg-section: #FAF6EE;
   --bg-surface: #FFFFFF;
-  --bg-surface-muted: #E3E8F1;
-  --border-subtle: rgba(13, 18, 32, 0.09);
-  --border-strong: rgba(13, 18, 32, 0.16);
-  --border-glow: rgba(79, 109, 206, 0.35);
-  --text-primary: #0D1220;
-  --text-secondary: #3A465E;
-  --text-muted: #5C6982;
+  --bg-surface-muted: #E8E0CF;
+  --border-subtle: rgba(14, 13, 10, 0.09);
+  --border-strong: rgba(14, 13, 10, 0.16);
+  --border-glow: rgba(201, 164, 92, 0.35);
+  --text-primary: #0E0D0A;
+  --text-secondary: #4A4132;
+  --text-muted: #766B58;
 }
 
 .dark {
   /* Primary Cinematic Obsidian Identity */
-  --bg-canvas: #080B12;
-  --bg-secondary: #0D1220;
-  --bg-section: #111827;
-  --bg-surface: #151D2D;
-  --bg-surface-muted: #101726;
-  --border-subtle: #263249;
-  --border-strong: #334360;
-  --border-glow: rgba(99, 139, 255, 0.38);
-  --text-primary: #F3F5FA;
-  --text-secondary: #B9C4D6;
-  --text-muted: #9AA6BB;
+  --bg-canvas: #090806;
+  --bg-secondary: #0E0D0A;
+  --bg-section: #12100D;
+  --bg-surface: #15130F;
+  --bg-surface-muted: #110F0C;
+  --border-subtle: #2A251D;
+  --border-strong: #3A332A;
+  --border-glow: rgba(216, 184, 120, 0.38);
+  --text-primary: #F5F1E8;
+  --text-secondary: #CFC5B3;
+  --text-muted: #A69C8A;
 }
 
 @layer base {
@@ -107,19 +107,19 @@
 }
 
 .surface-card-glass {
-  background: linear-gradient(180deg, rgba(21, 29, 45, 0.72) 0%, rgba(13, 18, 32, 0.62) 100%);
-  border: 1px solid rgba(38, 50, 73, 0.85);
+  background: linear-gradient(180deg, rgba(21, 19, 15, 0.72) 0%, rgba(14, 13, 10, 0.62) 100%);
+  border: 1px solid rgba(42, 37, 29, 0.85);
   backdrop-filter: blur(14px);
 }
 
 :root:not(.dark) .surface-card-glass {
   background: rgba(255, 255, 255, 0.82);
-  border: 1px solid rgba(13, 18, 32, 0.1);
+  border: 1px solid rgba(14, 13, 10, 0.1);
 }
 
 .dark .hover-glow:hover {
   border-color: var(--border-glow);
-  box-shadow: 0 18px 44px -22px rgba(79, 109, 206, 0.32);
+  box-shadow: 0 18px 44px -22px rgba(201, 164, 92, 0.32);
 }
 
 .hairline-divider {
@@ -143,7 +143,7 @@
   will-change: transform, opacity;
 }
 
-/* Cinematic Portrait Edge Masking — seamless blend into #080B12 */
+/* Cinematic Portrait Edge Masking — seamless blend into #090806 */
 .portrait-mask-desktop {
   mask-image: radial-gradient(ellipse 84% 90% at 50% 42%, #000 58%, transparent 100%);
   -webkit-mask-image: radial-gradient(ellipse 84% 90% at 50% 42%, #000 58%, transparent 100%);
@@ -171,9 +171,9 @@
 .skeleton-pulse {
   background: linear-gradient(
     90deg,
-    rgba(21, 29, 45, 0.85) 25%,
-    rgba(38, 50, 73, 0.65) 50%,
-    rgba(21, 29, 45, 0.85) 75%
+    rgba(21, 19, 15, 0.85) 25%,
+    rgba(42, 37, 29, 0.65) 50%,
+    rgba(21, 19, 15, 0.85) 75%
   );
   background-size: 200% 100%;
   animation: obsidianShimmer 1.75s ease-in-out infinite;
@@ -182,9 +182,9 @@
 :root:not(.dark) .skeleton-pulse {
   background: linear-gradient(
     90deg,
-    rgba(13, 18, 32, 0.06) 25%,
-    rgba(13, 18, 32, 0.12) 50%,
-    rgba(13, 18, 32, 0.06) 75%
+    rgba(14, 13, 10, 0.06) 25%,
+    rgba(14, 13, 10, 0.12) 50%,
+    rgba(14, 13, 10, 0.06) 75%
   );
   background-size: 200% 100%;
 }
@@ -209,7 +209,7 @@
 .studio-input:focus {
   outline: none;
   border-color: var(--brand-luminous);
-  box-shadow: 0 0 0 3px rgba(79, 109, 206, 0.16);
+  box-shadow: 0 0 0 3px rgba(201, 164, 92, 0.16);
 }
 
 /* Scroll Indicator Pulse */
@@ -251,10 +251,133 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #263249;
+  background: #2A251D;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #4F6DCE;
+  background: #C9A45C;
+}
+
+/* ==========================================================
+   LUXURY IDENTITY — Obsidian · Champagne Gold · Ivory
+   ========================================================== */
+:root {
+  --gold-50: #F7EBD0;
+  --gold-200: #E9CF98;
+  --gold-400: #D8B878;
+  --gold-500: #C9A45C;
+  --gold-700: #8C6B3A;
+  --gold-gradient: linear-gradient(135deg, #F7EBD0 0%, #D8B878 28%, #A8823F 55%, #E9CF98 78%, #B8955A 100%);
+  --font-serif-latin: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+}
+
+.font-serif-latin {
+  font-family: var(--font-serif-latin);
+}
+
+.text-gold-gradient {
+  background: var(--gold-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gold-hairline {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(216, 184, 120, 0.7), transparent);
+}
+
+.gold-ring {
+  position: relative;
+  isolation: isolate;
+}
+.gold-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--gold-gradient);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, #E9CF98 0%, #C9A45C 50%, #A8823F 100%);
+  color: #14110B;
+  box-shadow: 0 10px 30px -12px rgba(201, 164, 92, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease, filter 220ms ease;
+}
+.btn-gold:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 16px 36px -14px rgba(201, 164, 92, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.btn-ghost-gold {
+  border: 1px solid rgba(216, 184, 120, 0.32);
+  background: rgba(14, 13, 10, 0.55);
+  color: #F5F1E8;
+  backdrop-filter: blur(8px);
+  transition: border-color 200ms ease, background-color 200ms ease;
+}
+.btn-ghost-gold:hover {
+  border-color: rgba(216, 184, 120, 0.75);
+  background: rgba(216, 184, 120, 0.08);
+}
+
+/* Default atmospheric backdrop when no cover photo is set (pure CSS) */
+.lux-backdrop {
+  background:
+    radial-gradient(60% 55% at 85% 10%, rgba(216, 184, 120, 0.16) 0%, transparent 60%),
+    radial-gradient(45% 40% at 10% 90%, rgba(140, 107, 58, 0.14) 0%, transparent 65%),
+    radial-gradient(120% 90% at 50% 0%, #15120D 0%, #090806 55%, #050403 100%);
+}
+
+.lux-vignette {
+  background: radial-gradient(120% 90% at 50% 40%, transparent 40%, rgba(5, 4, 3, 0.85) 100%);
+}
+
+/* Cover photo treatment: cinematic grade + legibility */
+.cover-grade {
+  filter: saturate(0.85) contrast(1.05) brightness(0.72);
+}
+
+/* Arch portrait frame */
+.portrait-arch {
+  border-radius: 999px 999px 1.75rem 1.75rem;
+}
+
+.portrait-glow {
+  background: radial-gradient(closest-side, rgba(216, 184, 120, 0.28), rgba(140, 107, 58, 0.1) 60%, transparent);
+}
+
+@keyframes goldSheen {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  100% { transform: translateX(220%) skewX(-18deg); }
+}
+.gold-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 240, 210, 0.07), transparent);
+  animation: goldSheen 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.dark ::selection {
+  background: rgba(201, 164, 92, 0.35);
+  color: #FFFFFF;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2A251D;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #C9A45C;
 }

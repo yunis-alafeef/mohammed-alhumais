@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { apiRequest, setAuthToken } from '../lib/api';
+import { BRAND_COVER, BRAND_PORTRAIT } from '../lib/brand';
 import type {
   AdminUserSummary,
   LangCode,
@@ -44,10 +45,14 @@ function applyAppearanceToDom(site: PublicSiteBootstrap | null, theme: ThemeMode
 
   if (site) {
     const s = site.settings;
-    root.style.setProperty('--brand-primary', s.primary_color && s.primary_color !== '#536DFE' ? s.primary_color : '#4F6DCE');
-    root.style.setProperty('--brand-secondary', s.secondary_color && s.secondary_color !== '#65D6E8' ? s.secondary_color : '#287F91');
-    root.style.setProperty('--brand-accent', s.accent_color && s.accent_color !== '#A9A7FF' ? s.accent_color : '#638BFF');
-    root.style.setProperty('--brand-luminous', s.accent_color && s.accent_color !== '#A9A7FF' ? s.accent_color : '#638BFF');
+    // Legacy blue/cyan defaults are treated as "unset" so the luxury gold identity applies.
+    const LEGACY = new Set(['#536DFE', '#65D6E8', '#A9A7FF', '#4F6DCE', '#287F91', '#638BFF']);
+    const pick = (value: string | undefined, fallback: string) =>
+      value && !LEGACY.has(value.toUpperCase()) ? value : fallback;
+    root.style.setProperty('--brand-primary', pick(s.primary_color, '#C9A45C'));
+    root.style.setProperty('--brand-secondary', pick(s.secondary_color, '#8C6B3A'));
+    root.style.setProperty('--brand-accent', pick(s.accent_color, '#D8B878'));
+    root.style.setProperty('--brand-luminous', pick(s.accent_color, '#D8B878'));
 
     const radiusMap: Record<string, string> = {
       sharp: '0.25rem',
@@ -98,6 +103,9 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
     try {
       setError(null);
       const data = await apiRequest<PublicSiteBootstrap>('/api/public/bootstrap');
+      // Brand default portrait & cover when the owner hasn't picked any yet
+      if (!data.profile.avatar_url && BRAND_PORTRAIT) data.profile.avatar_url = BRAND_PORTRAIT;
+      if (!data.profile.cover_url && BRAND_COVER) data.profile.cover_url = BRAND_COVER;
       setSite(data);
 
       // Apply DB defaults only if user hasn't stored a preference yet

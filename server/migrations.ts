@@ -310,9 +310,9 @@ const migrations: Migration[] = [
           logo_media_id INTEGER,
           default_lang TEXT NOT NULL DEFAULT 'ar' CHECK (default_lang IN ('ar', 'en')),
           default_theme TEXT NOT NULL DEFAULT 'dark' CHECK (default_theme IN ('dark', 'light')),
-          primary_color TEXT NOT NULL DEFAULT '#536DFE',
-          secondary_color TEXT NOT NULL DEFAULT '#65D6E8',
-          accent_color TEXT NOT NULL DEFAULT '#A9A7FF',
+          primary_color TEXT NOT NULL DEFAULT '#C9A45C',
+          secondary_color TEXT NOT NULL DEFAULT '#8C6B3A',
+          accent_color TEXT NOT NULL DEFAULT '#D8B878',
           font_display TEXT NOT NULL DEFAULT 'Alexandria',
           font_body TEXT NOT NULL DEFAULT 'IBM Plex Sans Arabic',
           button_style TEXT NOT NULL DEFAULT 'soft' CHECK (button_style IN ('soft', 'rounded', 'sharp')),
@@ -408,6 +408,45 @@ const migrations: Migration[] = [
           s.subtitle_en,
           s.sort_order
         );
+      }
+    },
+  },
+  {
+    version: 3,
+    name: 'seed_default_instagram_snapchat_links',
+    up: () => {
+      // Default official platforms (Instagram + Snapchat). The owner edits the
+      // username and URL from Admin → Social Links. Only inserted when missing.
+      const exists = db.prepare('SELECT COUNT(*) AS c FROM social_links WHERE platform = ?');
+      const insert = db.prepare(`
+        INSERT INTO social_links (platform, label, username, url, icon_key, description, show_qr, sort_order, is_visible)
+        VALUES (?, ?, ?, ?, ?, ?, 1, ?, 1)
+      `);
+      const defaults = [
+        {
+          platform: 'instagram',
+          label: 'Instagram',
+          username: '@username',
+          url: 'https://www.instagram.com/',
+          icon_key: 'instagram',
+          description: 'الحساب الرسمي على إنستغرام',
+          sort_order: 0,
+        },
+        {
+          platform: 'snapchat',
+          label: 'Snapchat',
+          username: '@username',
+          url: 'https://www.snapchat.com/',
+          icon_key: 'snapchat',
+          description: 'الحساب الرسمي على سناب شات',
+          sort_order: 1,
+        },
+      ];
+      for (const d of defaults) {
+        const row = exists.get(d.platform) as { c: number } | undefined;
+        if (!row || Number(row.c) === 0) {
+          insert.run(d.platform, d.label, d.username, d.url, d.icon_key, d.description, d.sort_order);
+        }
       }
     },
   },

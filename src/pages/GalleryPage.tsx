@@ -56,8 +56,8 @@ export function GalleryPage() {
             }}
             className={`px-4 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
               selectedAlbumId === 'all'
-                ? 'bg-[#4F6DCE] text-[#F3F5FA]'
-                : 'text-[#9AA6BB] hover:text-[#F3F5FA] hover:bg-[#151D2D]'
+                ? 'bg-[#C9A45C] text-[#14110B]'
+                : 'text-[#A69C8A] hover:text-[#F5F1E8] hover:bg-[#15130F]'
             }`}
           >
             {t('جميع الألبومات', 'All Albums')}
@@ -72,8 +72,8 @@ export function GalleryPage() {
               }}
               className={`px-4 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
                 selectedAlbumId === a.id
-                  ? 'bg-[#4F6DCE] text-[#F3F5FA]'
-                  : 'text-[#9AA6BB] hover:text-[#F3F5FA] hover:bg-[#151D2D]'
+                  ? 'bg-[#C9A45C] text-[#14110B]'
+                  : 'text-[#A69C8A] hover:text-[#F5F1E8] hover:bg-[#15130F]'
               }`}
             >
               {a.title}
@@ -101,7 +101,7 @@ export function GalleryPage() {
               key={img.id}
               type="button"
               onClick={() => setLightboxIndex(idx)}
-              className="group relative block w-full break-inside-avoid rounded-2xl overflow-hidden border border-[#263249] bg-[#0D1220] hover-glow text-start"
+              className="group relative block w-full break-inside-avoid rounded-2xl overflow-hidden border border-[#2A251D] bg-[#0E0D0A] hover-glow text-start"
             >
               <ImageWithFallback
                 src={img.url}
@@ -109,8 +109,8 @@ export function GalleryPage() {
                 className="w-full h-auto object-cover group-hover:scale-103 transition-transform duration-500"
               />
               {img.caption && (
-                <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-[#080B12]/90 via-[#080B12]/40 to-transparent p-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <p className="text-xs text-[#F3F5FA] line-clamp-2">{img.caption}</p>
+                <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-[#090806]/90 via-[#090806]/40 to-transparent p-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <p className="text-xs text-[#F5F1E8] line-clamp-2">{img.caption}</p>
                 </div>
               )}
             </button>
@@ -124,7 +124,7 @@ export function GalleryPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-[#05070C]/96 backdrop-blur-md flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-[#050403]/96 backdrop-blur-md flex items-center justify-center p-4"
             onClick={() => setLightboxIndex(null)}
             role="dialog"
             aria-modal="true"
@@ -133,7 +133,7 @@ export function GalleryPage() {
               type="button"
               onClick={() => setLightboxIndex(null)}
               aria-label={t('إغلاق', 'Close')}
-              className="absolute top-5 end-5 w-11 h-11 rounded-full border border-[#263249] bg-[#0D1220] text-[#F3F5FA] hover:border-[#638BFF] flex items-center justify-center transition-colors"
+              className="absolute top-5 end-5 w-11 h-11 rounded-full border border-[#2A251D] bg-[#0E0D0A] text-[#F5F1E8] hover:border-[#D8B878] flex items-center justify-center transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -147,7 +147,7 @@ export function GalleryPage() {
                     setLightboxIndex((lightboxIndex - 1 + displayedImages.length) % displayedImages.length);
                   }}
                   aria-label={t('السابقة', 'Previous')}
-                  className="absolute start-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full border border-[#263249] bg-[#0D1220] text-[#F3F5FA] hover:border-[#638BFF] flex items-center justify-center transition-colors"
+                  className="absolute start-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full border border-[#2A251D] bg-[#0E0D0A] text-[#F5F1E8] hover:border-[#D8B878] flex items-center justify-center transition-colors"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -158,7 +158,7 @@ export function GalleryPage() {
                     setLightboxIndex((lightboxIndex + 1) % displayedImages.length);
                   }}
                   aria-label={t('التالية', 'Next')}
-                  className="absolute end-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full border border-[#263249] bg-[#0D1220] text-[#F3F5FA] hover:border-[#638BFF] flex items-center justify-center transition-colors"
+                  className="absolute end-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full border border-[#2A251D] bg-[#0E0D0A] text-[#F5F1E8] hover:border-[#D8B878] flex items-center justify-center transition-colors"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
@@ -176,11 +176,11 @@ export function GalleryPage() {
               <img
                 src={activeImage.url}
                 alt={activeImage.alt_text || activeImage.caption || ''}
-                className="max-h-[78vh] max-w-full object-contain rounded-xl border border-[#263249]/60"
+                className="max-h-[78vh] max-w-full object-contain rounded-xl border border-[#2A251D]/60"
               />
               <div className="text-center text-sm space-y-1">
-                {activeImage.caption && <p className="text-[#F3F5FA]">{activeImage.caption}</p>}
-                <p className="text-xs font-mono-tabular text-[#9AA6BB]">
+                {activeImage.caption && <p className="text-[#F5F1E8]">{activeImage.caption}</p>}
+                <p className="text-xs font-mono-tabular text-[#A69C8A]">
                   {lightboxIndex + 1} / {displayedImages.length}
                 </p>
               </div>
